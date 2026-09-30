@@ -45,11 +45,16 @@ cnpj_validator = RegexValidator(
 
 # Modelo da Empresa
 class Empresa(models.Model):
+    class tipoUnidade(models.TextChoices):
+        MATRIZ = "MATRIZ", "Matriz"
+        FILIAL = "FILIAL", "Filial"
     nome = models.CharField(max_length=100)
     cnpj = models.CharField(max_length=18, unique=True, validators=[cnpj_validator])
     email = models.EmailField(null=True, blank=True)
     telefone = models.CharField(max_length=15, blank=True, null=True, validators=[telefone_validator])
+    tipo_unidade = models.CharField(max_length=20, choices=tipoUnidade.choices, default=tipoUnidade.FILIAL)
     data_cadastro = models.DateTimeField(auto_now_add=True)
+    matriz = models.ForeignKey('self', on_delete=models.PROTECT, null=True, blank=True, related_name='filiais')
 
     def __str__(self):
         return self.nome
