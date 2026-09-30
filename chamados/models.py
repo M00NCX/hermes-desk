@@ -7,17 +7,24 @@ from contas.models import Empresa, Usuario
 class Chamado(models.Model):
     titulo = models.CharField(max_length=100)
     descricao = models.TextField()
+    #primeiro eu defino o setor e depois falo sobre o que é (tipo)
+    class setor(models.TextChoices):
+        RH = "RH", "Recursos Humanos"
+        TI = "TI", "Tecnologia da Informação"
+        SERVICOS_GERAIS = "SERVICOS_GERAIS", "Serviços Gerais"
+        FINANCEIRO = "FINANCEIRO", "Financeiro"
+        SEGURANCA = "SEGURANCA", "Segurança"
+    setor = models.CharField(max_length=20, choices=setor.choices)
+        
     tipo = models.CharField(max_length=100,
         choices=[ ("FUNCIONALIDADE", "Funcionalidade"),
         ("PROBLEMA", "Problema"),
         ("BUG", "Bug"),
         ("MELHORIA", "Melhoria"),
         ("CADASTRO", "Cadastro"),
-        #analisar se separa tipo de chamado do setor, ou se deixa tudo junto. Por enquanto deixei tudo junto.
         ("COMPRAS", "Compras"),
-        ("RH", "RH"),
-        ("SERVIÇOS GERAIS", "Serviços Gerais"),
-        ("TI", "TI"),
+        ("MANUTENCAO", "Manutenção"),
+        ("FOLGA", "Folga"),
         ("OUTRO", "Outro")
     ])
     status = models.CharField(max_length=20,
