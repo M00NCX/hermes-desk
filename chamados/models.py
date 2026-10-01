@@ -32,6 +32,7 @@ class Chamado(models.Model):
         ("ABERTO", "Aberto"),
         ("EM_ANDAMENTO", "Em Andamento"),
         ("FECHADO", "Fechado"),
+        ("ARQUIVADO", "Arquivado"),
     ], default="ABERTO")
     class prioridade(models.TextChoices):
         BAIXA = "BAIXA", "Baixa"

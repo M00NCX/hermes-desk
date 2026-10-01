@@ -61,11 +61,18 @@ class Empresa(models.Model):
 
 # Modelo para criar usuários personalizados
 class Usuario(AbstractUser):
+    class setor(models.TextChoices):
+        RH = "RH", "Recursos Humanos"
+        TI = "TI", "Tecnologia da Informação"
+        SERVICOS_GERAIS = "SERVICOS_GERAIS", "Serviços Gerais"
+        FINANCEIRO = "FINANCEIRO", "Financeiro"
+        SEGURANCA = "SEGURANCA", "Segurança"
     email = models.EmailField(unique=True)
     nome = models.CharField(max_length=100)
     telefone = models.CharField(max_length=15,blank=True,null=True,validators=[telefone_validator])
     tipo = models.CharField(max_length=20,choices=[("ADMIN", "Administrador"), ("CLIENTE", "Cliente"), ("ATENDENTE", "Atendente")], default="CLIENTE")
     empresa = models.ForeignKey(Empresa,on_delete=models.PROTECT, null=True,blank=True)
+    setor = models.CharField(max_length=20, choices=setor.choices)
 
     username = None
 
