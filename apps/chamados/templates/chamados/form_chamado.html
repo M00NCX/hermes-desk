@@ -1,0 +1,13 @@
+<DOCTYPE html>
+<html>
+<body>
+    <h1>Novo Chamado</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Abrir chamado</button>
+    </form>
+    <p><a href="{% url 'lista_chamados' %}">Voltar</a></p>
+</body>
+
+</html>

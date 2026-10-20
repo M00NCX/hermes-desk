@@ -1,3 +1,38 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from .models import Chamado
+from .forms import ChamadoForm
 
 # Create your views here.
+
+@login_required
+def lista_chamados(request):
+    if request.user.tipo == 'ADMIN':
+        chamados = Chamado.objects.all()
+    elif request.user.tipo == 'ATENDENTE':
+        chamados = Chamado.objects.filter(setor=request.user.setor)
+    else:
+        chamados = Chamado.objects.filter(solicitante=request.user)
+    return render(request, 'chamados/lista_chamados.html', {'chamados': chamados})
+
+@login_required
+def criar_chamado(request):
+    if request.user.empresa is None:
+        return redirect('lista_chamados')
+
+    if request.method == 'POST':
+        form = ChamadoForm(request.POST)
+        if form.is_valid():
+            chamado = form.save(commit=False)
+            chamado.solicitante = request.user
+            chamado.empresa = request.user.empresa
+            chamado.save()
+            return redirect('detalhes_chamado', chamado_id=chamado.id)
+    else:
+        form = ChamadoForm()
+    return render(request, 'chamados/form_chamado.html', {'form': form})
+
+@login_required
+def detalhes_chamado(request, chamado_id):
+    chamado = get_object_or_404(Chamado, id=chamado_id)
+    return render(request, 'chamados/detalhes_chamado.html', {'chamado': chamado})

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>{{ chamado.titulo }}</h1>
+    <p>{{ chamado.descricao }}</p>
+    <p>Setor: {{ chamado.get_setor_display }}</p>
+    <p>Tipo: {{ chamado.get_tipo_display }}</p>
+    <p>Status: {{ chamado.get_status_display }}</p>
+    <p>Prioridade: {{ chamado.get_prioridade_display }}</p>
+    <p>Prazo: {{ chamado.prazo }}</p>
+    <p>Solicitante: {{ chamado.solicitante.email }}</p>
+    <p>Empresa: {{ chamado.empresa.nome }}</p>
+    <p><a href="{% url 'lista_chamados' %}">Voltar</a></p>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <p>Logado como {{ user.email }}</p>
+    <p><a href="{% url 'criar_chamado' %}">Novo chamado</a></p>
+
+    {% for chamado in chamados %}
+    <p>
+        <a href="{% url 'detalhes_chamado' chamado.id %}">
+            {{ chamado.titulo }}
+        </a>
+        — {{ chamado.get_status_display }}
+    </p>
+    {% empty %}
+    <p>Nenhum chamado.</p>
+    {% endfor %}
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sair</button>
+    </form>
+</body>
+
+</html>
