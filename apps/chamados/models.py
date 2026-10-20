@@ -1,5 +1,5 @@
 from django.db import models
-from contas.models import Empresa, Usuario
+from apps.contas.models import Empresa, Usuario
 
 # Create your models here.
 

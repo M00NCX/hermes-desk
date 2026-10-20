@@ -6,9 +6,9 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from faker import Faker
 
-from chamados.models import Anexo, Chamado, Historico, Mensagem
-from contas.models import Empresa, Usuario
-from notificacoes.models import Notificacao
+from apps.chamados.models import Anexo, Chamado, Historico, Mensagem
+from apps.contas.models import Empresa, Usuario
+from apps.notificacoes.models import Notificacao
 
 SETORES = ["RH", "TI", "SERVICOS_GERAIS", "FINANCEIRO", "SEGURANCA"]
 TIPOS_CHAMADO = [

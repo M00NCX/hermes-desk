@@ -1,6 +1,6 @@
 from django.db import models
-from chamados.models import Chamado
-from contas.models import Usuario
+from apps.chamados.models import Chamado
+from apps.contas.models import Usuario
 
 # Create your models here.
 

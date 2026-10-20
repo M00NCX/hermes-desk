@@ -37,9 +37,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'contas',
-    'chamados',
-    'notificacoes',
+    'apps.contas',
+    'apps.chamados',
+    'apps.notificacoes',
 ]
 
 AUTH_USER_MODEL = "contas.Usuario"
@@ -130,3 +130,6 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'inicio'
