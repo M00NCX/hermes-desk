@@ -5,4 +5,6 @@ urlpatterns = [
     path('', views.lista_chamados, name='lista_chamados'),
     path('novo/', views.criar_chamado, name='criar_chamado'),
     path('<int:chamado_id>/', views.detalhes_chamado, name='detalhes_chamado'),
+    path('<int:chamado_id>/criar_mensagem/', views.criar_mensagem, name='criar_mensagem'),
+    path('<int:chamado_id>/criar_anexo/', views.criar_anexo, name='criar_anexo'),
 ]

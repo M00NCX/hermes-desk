@@ -9,8 +9,6 @@ class ChamadoForm(forms.ModelForm):
             'prazo': forms.DateInput(attrs={'type': 'date'})
         }
 
-# Só adicionei esses dois forms, mas ainda não implementei eles.
-
 class MensagemForm(forms.ModelForm):
     class Meta:
         model = Mensagem

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Chamado
-from .forms import ChamadoForm
+from .forms import ChamadoForm, AnexoForm, MensagemForm
 from django.contrib import messages
 
 # Create your views here.
@@ -31,7 +31,8 @@ def criar_chamado(request):
             chamado.save()
             messages.success(request, "Chamado aberto.")
             return redirect('detalhes_chamado', chamado_id=chamado.id)
-        messages.error(request, "Erro ao abrir chamado.")
+        else:
+            messages.error(request, "Erro ao abrir chamado.")
     else:
         form = ChamadoForm()
     return render(request, 'chamados/form_chamado.html', {'form': form})
@@ -39,4 +40,46 @@ def criar_chamado(request):
 @login_required
 def detalhes_chamado(request, chamado_id):
     chamado = get_object_or_404(Chamado, id=chamado_id)
-    return render(request, 'chamados/detalhes_chamado.html', {'chamado': chamado})
+    return render(request, 'chamados/detalhes_chamado.html', {
+        'chamado': chamado,
+        "mensagens": chamado.mensagem_set.all(),
+        "anexos": chamado.anexo_set.all(),
+        "form_mensagem": MensagemForm(),
+        "form_anexo": AnexoForm(),
+    })
+
+@login_required
+def criar_mensagem(request, chamado_id):
+    chamado = get_object_or_404(Chamado, id=chamado_id)
+    if chamado.status == 'ARQUIVADO':
+        messages.error(request, "Chamado arquivado. Não é possível enviar mensagem.")
+        return redirect('detalhes_chamado', chamado_id=chamado.id)
+    if request.method == "POST":
+        form = MensagemForm(request.POST)
+        if form.is_valid():
+            mensagem = form.save(commit=False)
+            mensagem.chamado = chamado
+            mensagem.autor = request.user
+            mensagem.save()
+            messages.success(request, "Mensagem enviada.")
+        else:
+            messages.error(request, "Escreva uma mensagem para enviar.")
+    return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+@login_required
+def criar_anexo(request, chamado_id):
+    chamado = get_object_or_404(Chamado, id=chamado_id)
+    if chamado.status == 'ARQUIVADO':
+        messages.error(request, "Chamado arquivado. Não é possível enviar anexo.")
+        return redirect('detalhes_chamado', chamado_id=chamado.id)
+    if request.method == "POST":
+        form = AnexoForm(request.POST, request.FILES)
+        if form.is_valid():
+            anexo = form.save(commit=False)
+            anexo.chamado = chamado
+            anexo.enviado_por = request.user
+            anexo.save()
+            messages.success(request, "Arquivo enviado.")
+        else:
+            messages.error(request, "Erro ao enviar arquivo.")
+    return redirect("detalhes_chamado", chamado_id=chamado.id)
