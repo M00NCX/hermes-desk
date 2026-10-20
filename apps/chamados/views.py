@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Chamado
 from .forms import ChamadoForm
+from django.contrib import messages
 
 # Create your views here.
 
@@ -18,6 +19,7 @@ def lista_chamados(request):
 @login_required
 def criar_chamado(request):
     if request.user.empresa is None:
+        messages.error(request, "Seu usuário não tem empresa. Não é possível abrir chamado.")
         return redirect('lista_chamados')
 
     if request.method == 'POST':
@@ -27,7 +29,9 @@ def criar_chamado(request):
             chamado.solicitante = request.user
             chamado.empresa = request.user.empresa
             chamado.save()
+            messages.success(request, "Chamado aberto.")
             return redirect('detalhes_chamado', chamado_id=chamado.id)
+        messages.error(request, "Erro ao abrir chamado.")
     else:
         form = ChamadoForm()
     return render(request, 'chamados/form_chamado.html', {'form': form})
