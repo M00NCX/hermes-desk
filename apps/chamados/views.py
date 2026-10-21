@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Chamado
-from .forms import ChamadoForm, AnexoForm, MensagemForm
+from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm
 from django.contrib import messages
 
 # Create your views here.
@@ -18,9 +18,9 @@ def lista_chamados(request):
 
 @login_required
 def criar_chamado(request):
-    if request.user.empresa is None:
-        messages.error(request, "Seu usuário não tem empresa. Não é possível abrir chamado.")
-        return redirect('lista_chamados')
+    #if request.user.empresa is None:
+    #    messages.error(request, "Seu usuário não tem empresa. Não é possível abrir chamado.")
+    #    return redirect('lista_chamados')
 
     if request.method == 'POST':
         form = ChamadoForm(request.POST)
@@ -42,11 +42,21 @@ def detalhes_chamado(request, chamado_id):
     chamado = get_object_or_404(Chamado, id=chamado_id)
     return render(request, 'chamados/detalhes_chamado.html', {
         'chamado': chamado,
+        'form_status': StatusChamadoForm(),
         "mensagens": chamado.mensagem_set.all(),
         "anexos": chamado.anexo_set.all(),
         "form_mensagem": MensagemForm(),
         "form_anexo": AnexoForm(),
     })
+
+@login_required
+def atualizar_status(request, chamado_id):
+    chamado = get_object_or_404(Chamado, id=chamado_id)
+    if request.method == 'POST':
+        form = StatusChamadoForm(request.POST, instance=chamado)
+        if form.is_valid():
+            chamado.save()
+    return redirect('detalhes_chamado', chamado_id=chamado.id)
 
 @login_required
 def criar_mensagem(request, chamado_id):

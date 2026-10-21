@@ -5,7 +5,7 @@ from .models import Chamado, Anexo, Mensagem
 class ChamadoForm(forms.ModelForm):
     class Meta:
         model = Chamado
-        fields = ['titulo', 'descricao', 'setor', 'tipo', 'status', 'prioridade', 'prazo']
+        fields = ['titulo', 'descricao', 'setor', 'tipo', 'prioridade', 'prazo']
         widgets = {
             'prazo': forms.DateInput(attrs={'type': 'date'})
         }
@@ -15,6 +15,11 @@ class ChamadoForm(forms.ModelForm):
         if prazo and prazo < timezone.localdate():
             raise forms.ValidationError("O prazo não pode ser anterior à data de hoje.")
         return prazo
+
+class StatusChamadoForm(forms.ModelForm):
+    class Meta:
+        model = Chamado
+        fields = ['status']
 
 class MensagemForm(forms.ModelForm):
     class Meta:
