@@ -28,13 +28,10 @@
     {% endif %}
 
     <h2>Anexos</h2>
+
     {% for anexo in anexos %}
     <p>
-      <a href="{{ anexo.arquivo.url }}">{{ anexo.arquivo.name }}</a>
-      — {{ anexo.enviado_por.email }}
-    </p>
-    <p>
-      <a href="{% url 'baixar_anexo' anexo.id %}">{{ anexo.arquivo.name }}</a>
+      <a href="{% url 'baixar_anexo' anexo.id %}"> {{ anexo.arquivo.name }} </a>
       — {{ anexo.enviado_por.email }}
     </p>
     {% empty %}
