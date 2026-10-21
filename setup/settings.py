@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,9 +26,16 @@ SECRET_KEY = 'django-insecure-bo$g$0kp7u$0-4jbm^thfc$aij4-3)p10*i%-%swu1#p$78%y(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [host.strip()
+                 for host in os.environ.get('ALLOWED_HOSTS', 'localhost, 127.0.0.1, hermes-desk.onrender.com').split(',') if host.strip()]
 
-
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+]
 # Application definition
 
 INSTALLED_APPS = [
