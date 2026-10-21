@@ -1,8 +1,11 @@
+from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Chamado
+from .models import Anexo, Chamado
 from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm
 from django.contrib import messages
+import logging
+import os
 
 # Create your views here.
 
@@ -93,3 +96,20 @@ def criar_anexo(request, chamado_id):
         else:
             messages.error(request, "Erro ao enviar arquivo.")
     return redirect("detalhes_chamado", chamado_id=chamado.id)
+logger = logging.getLogger(__name__)
+
+@login_required
+def baixar_anexo(request, anexo_id):
+    anexo = get_object_or_404(
+        Anexo.objects.select_related('chamado'), id=anexo_id,
+        chamado__in=Chamado(request.user),
+    )
+    try:
+        arquivo = anexo.arquivo.open('rb')
+    except FileNotFoundError:
+        raise Http404('Arquivo não encontrado no armazenamento.')
+    except Exception:
+        logger.exception("Falha de download do anexo %s", anexo.id)
+        raise Http404('Anexo indisponível.')
+    return FileResponse(arquivo, as_attachment=True,
+                        filename=os.path.basename(anexo.arquivo.name))

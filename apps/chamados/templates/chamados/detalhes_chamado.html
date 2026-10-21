@@ -33,6 +33,10 @@
       <a href="{{ anexo.arquivo.url }}">{{ anexo.arquivo.name }}</a>
       — {{ anexo.enviado_por.email }}
     </p>
+    <p>
+      <a href="{% url 'baixar_anexo' anexo.id %}">{{ anexo.arquivo.name }}</a>
+      — {{ anexo.enviado_por.email }}
+    </p>
     {% empty %}
     <p>Nenhum anexo.</p>
     {% endfor %} {% if chamado.status != "ARQUIVADO" %}
