@@ -1,8 +1,10 @@
 from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Anexo, Chamado
+from .models import Anexo, Chamado, Historico
 from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm
+from apps.contas.models import Usuario
+from apps.notificacoes.models import Notificacao
 from django.contrib import messages
 import logging
 import os
@@ -32,6 +34,13 @@ def criar_chamado(request):
             chamado.solicitante = request.user
             chamado.empresa = request.user.empresa
             chamado.save()
+            Historico.objects.create(
+                chamado=chamado,
+                usuario=request.user,
+                descricao="Chamado aberto",
+            )
+            atendentes = Usuario.objects.filter(tipo="ATENDENTE", setor=chamado.setor)
+            avisar(chamado, f"Novo chamado: {chamado.titulo}", atendentes)
             messages.success(request, "Chamado aberto.")
             return redirect('detalhes_chamado', chamado_id=chamado.id)
         else:
@@ -45,7 +54,8 @@ def detalhes_chamado(request, chamado_id):
     chamado = get_object_or_404(Chamado, id=chamado_id)
     return render(request, 'chamados/detalhes_chamado.html', {
         'chamado': chamado,
-        'form_status': StatusChamadoForm(),
+        "form_status": StatusChamadoForm(instance=chamado),
+        "historico": chamado.historico_set.all(),
         "mensagens": chamado.mensagem_set.all(),
         "anexos": chamado.anexo_set.all(),
         "form_mensagem": MensagemForm(),
@@ -55,11 +65,35 @@ def detalhes_chamado(request, chamado_id):
 @login_required
 def atualizar_status(request, chamado_id):
     chamado = get_object_or_404(Chamado, id=chamado_id)
-    if request.method == 'POST':
-        form = StatusChamadoForm(request.POST, instance=chamado)
-        if form.is_valid():
-            chamado.save()
-    return redirect('detalhes_chamado', chamado_id=chamado.id)
+    if request.user.tipo == "CLIENTE" or request.method != "POST":
+        return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+    status_antes = chamado.get_status_display()
+    responsavel_antes = chamado.responsavel
+    prioridade_antes = chamado.get_prioridade_display()
+
+    form = StatusChamadoForm(request.POST, instance=chamado)
+    if form.is_valid():
+        form.save()
+        partes = []
+        if status_antes != chamado.get_status_display():
+            partes.append(f"Status: {status_antes} para {chamado.get_status_display()}")
+        if responsavel_antes != chamado.responsavel:
+            partes.append(f"Responsável: {chamado.responsavel}")
+        if prioridade_antes != chamado.get_prioridade_display():
+            partes.append(f"Prioridade: {prioridade_antes} para {chamado.get_prioridade_display()}")
+        if partes:
+            Historico.objects.create(
+                chamado=chamado,
+                usuario=request.user,
+                descricao="; ".join(partes),
+            )
+            avisar(
+                chamado,
+                f"Chamado atualizado: {chamado.titulo}",
+                {chamado.solicitante, chamado.responsavel} - {request.user},
+            )
+    return redirect("detalhes_chamado", chamado_id=chamado.id)
 
 @login_required
 def criar_mensagem(request, chamado_id):
@@ -74,6 +108,10 @@ def criar_mensagem(request, chamado_id):
             mensagem.chamado = chamado
             mensagem.autor = request.user
             mensagem.save()
+            destinos = {chamado.solicitante, chamado.responsavel}
+            destinos.update(chamado.em_copia.all())
+            destinos.discard(request.user)
+            avisar(chamado, f"Nova mensagem em {chamado.titulo}", destinos)
             messages.success(request, "Mensagem enviada.")
         else:
             messages.error(request, "Escreva uma mensagem para enviar.")
@@ -113,3 +151,12 @@ def baixar_anexo(request, anexo_id):
         raise Http404('Anexo indisponível.')
     return FileResponse(arquivo, as_attachment=True,
                         filename=os.path.basename(anexo.arquivo.name))
+
+def avisar(chamado, texto, usuarios):
+    for usuario in usuarios:
+        if usuario is not None:
+            Notificacao.objects.create(
+                usuario=usuario,
+                chamado=chamado,
+                mensagem=texto,
+            )

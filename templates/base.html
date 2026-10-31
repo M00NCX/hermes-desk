@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block titulo %}Hermes Desk{% endblock %}</title>
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <p>Logado como {{ user.email }} ({{ user.tipo }})</p>
+        <p>
+            <a href="{% url 'inicio' %}">Início</a> |
+            <a href="{% url 'lista_chamados' %}">Chamados</a> |
+            <a href="{% url 'lista_notificacoes' %}">Notificações</a>
+        </p>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Sair</button>
+        </form>
+    {% endif %}
+
+    {% block conteudo %}{% endblock %}
+</body>
+</html>

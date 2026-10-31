@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}Notificações{% endblock %}
+
+{% block conteudo %}
+    <h1>Notificações</h1>
+    {% for nota in notas %}
+        <p>
+            {{ nota.mensagem }}
+            {% if not nota.lida %}
+                <form method="post" action="{% url 'marcar_lida' nota.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Marcar como lida</button>
+                </form>
+            {% endif %}
+        </p>
+    {% empty %}
+        <p>Nenhuma notificação.</p>
+    {% endfor %}
+{% endblock %}

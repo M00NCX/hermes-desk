@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<body>
-    {% if user.is_authenticated %}
-    <p>Logado como {{ user.email }} ({{ user.tipo }})</p>
-    <p><a href="{% url 'lista_chamados' %}">Ver chamados</a></p>
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Sair</button>
-    </form>
-    {% else %}
-    <p>Você não está logado.</p>
-    <a href="{% url 'login' %}">Entrar</a>
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+    {% if not user.is_authenticated %}
+        <p>Você não está logado.</p>
+        <p><a href="{% url 'login' %}">Entrar</a></p>
     {% endif %}
-</body>
-
-</html>
+{% endblock %}
