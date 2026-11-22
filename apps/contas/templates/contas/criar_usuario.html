@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block titulo %} Cadastro de novo usuário {% endblock %}
+
+{% block conteudo %}
+    <h1>Novo usuário</h1>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <label>Senha:</label>
+        <input type="password" name="password" required>
+        <button type="submit">Cadastrar</button>
+    </form>
+    <p><a href="{% url 'criar_usuario' %}">Voltar</a></p>
+{% endblock %}

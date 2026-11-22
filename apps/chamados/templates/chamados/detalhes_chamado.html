@@ -10,7 +10,7 @@
     <p>Status: {{ chamado.get_status_display }}</p>
     <p>Prioridade: {{ chamado.get_prioridade_display }}</p>
     <p>Prazo: {{ chamado.prazo }}</p>
-    <p>Solicitante: {{ chamado.solicitante.email }}</p>
+    <p>Solicitante: {{ chamado.solicitante.nome }}</p>
     <p>Empresa: {{ chamado.empresa.nome }}</p>
 
     <h2>Mensagens</h2>
@@ -45,18 +45,19 @@
             <button type="submit">Enviar arquivo</button>
         </form>
     {% endif %}
-
-    {% if user.tipo != "CLIENTE" %}
-        <form method="post" action="{% url 'atualizar_status' chamado.id %}">
+    
+    {% if user.tipo == "ADMIN" or user == chamado.responsavel or not chamado.responsavel %}
+    <h2>Atualizar chamado</h2>
+        <form method="post" action="{% url 'atualizar_chamado' chamado.id %}">
             {% csrf_token %}
             {{ form_status.as_p }}
             <button type="submit">Atualizar</button>
         </form>
     {% endif %}
 
-    <h2>Histórico</h2>
+    <h2>Histórico de Atualizações</h2>
     {% for item in historico %}
-        <p>{{ item.usuario.nome }}: {{ item.descricao }}</p>
+        <p><b>{{ item.usuario.nome }} [{{item.data}}]:</b> {{ item.descricao }}.</p>
     {% empty %}
         <p>Nenhuma atualização.</p>
     {% endfor %}

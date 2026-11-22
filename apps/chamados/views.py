@@ -63,13 +63,13 @@ def detalhes_chamado(request, chamado_id):
     })
 
 @login_required
-def atualizar_status(request, chamado_id):
+def atualizar_chamado(request, chamado_id):
     chamado = get_object_or_404(Chamado, id=chamado_id)
-    if request.user.tipo == "CLIENTE" or request.method != "POST":
+    if (request.user.tipo != "ADMIN" and (request.user != chamado.responsavel and chamado.responsavel)) or request.method != "POST":
         return redirect("detalhes_chamado", chamado_id=chamado.id)
 
     status_antes = chamado.get_status_display()
-    responsavel_antes = chamado.responsavel
+    responsavel_antes = chamado.responsavel if chamado.responsavel else None
     prioridade_antes = chamado.get_prioridade_display()
 
     form = StatusChamadoForm(request.POST, instance=chamado)
@@ -77,11 +77,11 @@ def atualizar_status(request, chamado_id):
         form.save()
         partes = []
         if status_antes != chamado.get_status_display():
-            partes.append(f"Status: {status_antes} para {chamado.get_status_display()}")
+            partes.append(f"Status: {status_antes} → {chamado.get_status_display()}")
         if responsavel_antes != chamado.responsavel:
-            partes.append(f"Responsável: {chamado.responsavel}")
+            partes.append(f"Responsável: {chamado.responsavel.nome}" if chamado.responsavel else "Responsável: Sem responsável")
         if prioridade_antes != chamado.get_prioridade_display():
-            partes.append(f"Prioridade: {prioridade_antes} para {chamado.get_prioridade_display()}")
+            partes.append(f"Prioridade: {prioridade_antes} → {chamado.get_prioridade_display()}")
         if partes:
             Historico.objects.create(
                 chamado=chamado,
@@ -112,6 +112,7 @@ def criar_mensagem(request, chamado_id):
             destinos.update(chamado.em_copia.all())
             destinos.discard(request.user)
             avisar(chamado, f"Nova mensagem em {chamado.titulo}", destinos)
+            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.responsavel.nome} enviou uma mensagem",)
             messages.success(request, "Mensagem enviada.")
         else:
             messages.error(request, "Escreva uma mensagem para enviar.")
@@ -130,6 +131,7 @@ def criar_anexo(request, chamado_id):
             anexo.chamado = chamado
             anexo.enviado_por = request.user
             anexo.save()
+            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.responsavel.nome} anexou um arquivo",)
             messages.success(request, "Arquivo enviado.")
         else:
             messages.error(request, "Erro ao enviar arquivo.")

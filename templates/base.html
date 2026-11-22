@@ -5,11 +5,15 @@
 </head>
 <body>
     {% if user.is_authenticated %}
-        <p>Logado como {{ user.email }} ({{ user.tipo }})</p>
+        <p>Logado como {{ user.nome }} ({{ user.tipo }} da empresa {{user.empresa}})</p>
         <p>
             <a href="{% url 'inicio' %}">Início</a> |
             <a href="{% url 'lista_chamados' %}">Chamados</a> |
             <a href="{% url 'lista_notificacoes' %}">Notificações</a>
+            {% if user.tipo == "ADMIN" %}
+             | <a href="{% url 'criar_usuario' %}">Criar novo usuário</a>
+            | <a href="{% url 'criar_empresa' %}">Cadastrar nova empresa</a>
+            {% endif %}
         </p>
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
