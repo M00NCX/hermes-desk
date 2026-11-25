@@ -3,14 +3,27 @@
 {% block titulo %}Chamados{% endblock %}
 
 {% block conteudo %}
-    <p><a href="{% url 'criar_chamado' %}">Novo chamado</a></p>
+    <div class="pagina-topo">
+        <div>
+            <h1>Chamados</h1>
+            <p class="dashboard-subtitulo">Acompanhe as solicitações abertas.</p>
+        </div>
+        <a href="{% url 'criar_chamado' %}" class="botao">Novo chamado</a>
+    </div>
 
-    {% for chamado in chamados %}
-        <p>
-            <a href="{% url 'detalhes_chamado' chamado.id %}">{{ chamado.titulo }}</a>
-            — {{ chamado.get_status_display }}
-        </p>
-    {% empty %}
-        <p>Nenhum chamado.</p>
-    {% endfor %}
+    <div class="painel">
+        {% for chamado in chamados %}
+            <a href="{% url 'detalhes_chamado' chamado.id %}" class="chamado-item">
+                <div>
+                    <strong>{{ chamado.titulo }}</strong>
+                    <p class="chamado-meta">
+                        {{ chamado.get_setor_display }} · {{ chamado.get_prioridade_display }}
+                    </p>
+                </div>
+                <span class="badge badge-{{ chamado.status|lower }}">{{ chamado.get_status_display }}</span>
+            </a>
+        {% empty %}
+            <p class="vazio">Nenhum chamado encontrado.</p>
+        {% endfor %}
+    </div>
 {% endblock %}

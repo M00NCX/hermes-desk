@@ -3,11 +3,19 @@
 {% block titulo %}Novo chamado{% endblock %}
 
 {% block conteudo %}
-    <h1>Novo chamado</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Abrir chamado</button>
-    </form>
-    <p><a href="{% url 'lista_chamados' %}">Voltar</a></p>
+    <div class="pagina-topo">
+        <div>
+            <h1>Novo chamado</h1>
+            <p class="dashboard-subtitulo">Preencha os dados para abrir uma solicitação.</p>
+        </div>
+        <a href="{% url 'lista_chamados' %}" class="botao-secundario">Voltar</a>
+    </div>
+
+    <div class="painel painel-form">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Abrir chamado</button>
+        </form>
+    </div>
 {% endblock %}

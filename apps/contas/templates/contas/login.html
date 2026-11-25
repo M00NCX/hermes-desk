@@ -1,11 +1,54 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
-<body>
-    <h1>Entrar</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Entrar</button>
-    </form>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar — Hermes Desk</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="pagina-login">
+    <div class="login-esquerda">
+        <div class="login-marca">
+            <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
+            <p class="login-produto">UAtendimento ágil do <strong>chamado à solução</strong></p>
+        </div>
+        <p class="login-copy">© 2026 Hermes Desk</p>
+    </div>
+
+    <div class="login-direita">
+        <div class="login-caixa">
+            <p class="login-rotulo">ÁREA DO CLIENTE</p>
+            <h1>Acesse sua conta</h1>
+            <p class="login-subtitulo">Entre para abrir solicitações e acompanhar seus atendimentos.</p>
+
+            {% if messages %}
+            {% for message in messages %}
+            <p class="login-erro">{{ message }}</p>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <label for="id_username">E-mail</label>
+                <input type="text" name="username" id="id_username" required autofocus
+                    value="{{ form.username.value|default:'' }}">
+
+                <label for="id_password">Senha</label>
+                <input type="password" name="password" id="id_password" required>
+
+                <button type="submit" class="login-botao">Entrar</button>
+            </form>
+
+            <p class="login-aviso">
+                Ao usar o Hermes Desk, você concorda com os Termos de Uso
+                e reconhece a Política de Privacidade.
+            </p>
+        </div>
+    </div>
 </body>
+
 </html>

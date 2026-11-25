@@ -1,26 +1,44 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}Hermes Desk{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    {% if user.is_authenticated %}
-        <p>Logado como {{ user.nome }} ({{ user.tipo }} da empresa {{user.empresa}})</p>
-        <p>
-            <a href="{% url 'inicio' %}">Início</a> |
-            <a href="{% url 'lista_chamados' %}">Chamados</a> |
-            <a href="{% url 'lista_notificacoes' %}">Notificações</a>
-            {% if user.tipo == "ADMIN" %}
-             | <a href="{% url 'criar_usuario' %}">Criar novo usuário</a>
-            | <a href="{% url 'criar_empresa' %}">Cadastrar nova empresa</a>
-            {% endif %}
-        </p>
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Sair</button>
-        </form>
-    {% endif %}
+    <div class="{% if user.is_authenticated %}dashboard{% endif %}">
+        {% if user.is_authenticated %}
+        <aside class="menu-lateral">
+            <div class="menu-topo">
+                <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="menu-logo">
+            </div>
 
-    {% block conteudo %}{% endblock %}
+            <nav class="menu-links">
+                <a href="{% url 'inicio' %}">Início</a>
+                <a href="{% url 'lista_chamados' %}">Chamados</a>
+                <a href="{% url 'lista_notificacoes' %}">Notificações</a>
+                {% if user.tipo == "ADMIN" %}
+                <a href="{% url 'criar_usuario' %}">Criar usuário</a>
+                <a href="{% url 'criar_empresa' %}">Criar empresa</a>
+                {% endif %}
+            </nav>
+
+            <div class="menu-rodape">
+                <p class="menu-usuario">{{ user.nome }}</p>
+                <p class="menu-info">{{ user.tipo }} · {{ user.empresa }}</p>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="menu-sair">Sair</button>
+                </form>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="{% if user.is_authenticated %}area-principal{% else %}conteudo{% endif %}">
+            {% block conteudo %}{% endblock %}
+        </main>
+    </div>
 </body>
 </html>
