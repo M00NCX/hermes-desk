@@ -23,9 +23,10 @@ def lista_chamados(request):
 
 @login_required
 def criar_chamado(request):
-    #if request.user.empresa is None:
-    #    messages.error(request, "Seu usuário não tem empresa. Não é possível abrir chamado.")
-    #    return redirect('lista_chamados')
+    #estava comentado mas n entendi o motivo, se precisar dele deve-se descomentar
+    if request.user.empresa is None:
+        messages.error(request, "Seu usuário não tem empresa. Não é possível abrir chamado.")
+        return redirect('lista_chamados')
 
     if request.method == 'POST':
         form = ChamadoForm(request.POST)
@@ -112,7 +113,7 @@ def criar_mensagem(request, chamado_id):
             destinos.update(chamado.em_copia.all())
             destinos.discard(request.user)
             avisar(chamado, f"Nova mensagem em {chamado.titulo}", destinos)
-            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.responsavel.nome} enviou uma mensagem",)
+            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.user.nome} enviou uma mensagem",)
             messages.success(request, "Mensagem enviada.")
         else:
             messages.error(request, "Escreva uma mensagem para enviar.")
@@ -131,7 +132,7 @@ def criar_anexo(request, chamado_id):
             anexo.chamado = chamado
             anexo.enviado_por = request.user
             anexo.save()
-            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.responsavel.nome} anexou um arquivo",)
+            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.user.nome} anexou um arquivo",)
             messages.success(request, "Arquivo enviado.")
         else:
             messages.error(request, "Erro ao enviar arquivo.")
@@ -140,10 +141,7 @@ logger = logging.getLogger(__name__)
 
 @login_required
 def baixar_anexo(request, anexo_id):
-    anexo = get_object_or_404(
-        Anexo.objects.select_related('chamado'), id=anexo_id,
-        chamado__in=Chamado(request.user),
-    )
+    anexo = get_object_or_404(Anexo, id=anexo_id)
     try:
         arquivo = anexo.arquivo.open('rb')
     except FileNotFoundError:

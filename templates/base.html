@@ -37,6 +37,11 @@
         {% endif %}
 
         <main class="{% if user.is_authenticated %}area-principal{% else %}conteudo{% endif %}">
+            {% if messages %}
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            {% endif %}
             {% block conteudo %}{% endblock %}
         </main>
     </div>
