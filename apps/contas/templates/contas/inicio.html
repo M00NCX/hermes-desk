@@ -1,50 +1,111 @@
-{% extends "base.html" %}
+{% extends "base.html" %} {% block titulo %}Início{% endblock %} {% block conteudo %} {% if user.is_authenticated %}
+<h1 class="font-display text-3xl font-semibold text-egeu-900">
+  Olá, {{ user.nome }}
+</h1>
+<p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
+  Bem-vindo ao painel do Hermes Desk.
+</p>
 
-{% block titulo %}Início{% endblock %}
+<div class="cards mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <a
+    href="{% url 'lista_chamados' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Chamados
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Ver e acompanhar solicitações</p>
+  </a>
 
-{% block conteudo %}
-    {% if user.is_authenticated %}
-        <h1>Olá, {{ user.nome }}</h1>
-        <p class="dashboard-subtitulo">Bem-vindo ao painel do Hermes Desk.</p>
+  <a
+    href="{% url 'criar_chamado' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Novo chamado
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Abrir uma nova solicitação</p>
+  </a>
 
-        <div class="cards">
-            <a href="{% url 'lista_chamados' %}" class="card">
-                <h2>Chamados</h2>
-                <p>Ver e acompanhar solicitações</p>
-            </a>
+  <a
+    href="{% url 'lista_notificacoes' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Notificações
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Ver avisos e atualizações</p>
+  </a>
 
-            <a href="{% url 'criar_chamado' %}" class="card">
-                <h2>Novo chamado</h2>
-                <p>Abrir uma nova solicitação</p>
-            </a>
+  {% if user.tipo == "ADMIN" %}
+  <a
+    href="{% url 'criar_usuario' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Usuários
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Cadastrar novo usuário</p>
+  </a>
 
-            <a href="{% url 'lista_notificacoes' %}" class="card">
-                <h2>Notificações</h2>
-                <p>Ver avisos e atualizações</p>
-            </a>
+  <a
+    href="{% url 'criar_empresa' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Empresas
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Cadastrar nova empresa</p>
+  </a>
+  {% endif %}
+</div>
 
-            {% if user.tipo == "ADMIN" %}
-            <a href="{% url 'criar_usuario' %}" class="card">
-                <h2>Usuários</h2>
-                <p>Cadastrar novo usuário</p>
-            </a>
-
-            <a href="{% url 'criar_empresa' %}" class="card">
-                <h2>Empresas</h2>
-                <p>Cadastrar nova empresa</p>
-            </a>
-            {% endif %}
-        </div>
-
-        <div class="painel-info">
-            <h2>Sua conta</h2>
-            <p><strong>Nome:</strong> {{ user.nome }}</p>
-            <p><strong>Tipo:</strong> {{ user.tipo }}</p>
-            <p><strong>Empresa:</strong> {{ user.empresa }}</p>
-            <p><strong>E-mail:</strong> {{ user.email }}</p>
-        </div>
-    {% else %}
-        <p>Você não está logado.</p>
-        <p><a href="{% url 'login' %}">Entrar</a></p>
-    {% endif %}
-{% endblock %}
+<div
+  class="painel-info mt-8 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm"
+>
+  <h2
+    class="border-b border-marmore-200 pb-3 font-display text-lg font-semibold text-egeu-900"
+  >
+    Sua conta
+  </h2>
+  <div class="mt-4 space-y-2 text-sm text-marmore-600">
+    <p>
+      <strong class="font-medium text-egeu-900">Nome:</strong> {{ user.nome }}
+    </p>
+    <p>
+      <strong class="font-medium text-egeu-900">Tipo:</strong> {{ user.tipo }}
+    </p>
+    <p>
+      <strong class="font-medium text-egeu-900">Empresa:</strong> {{
+      user.empresa }}
+    </p>
+    <p>
+      <strong class="font-medium text-egeu-900">E-mail:</strong> {{ user.email
+      }}
+    </p>
+  </div>
+</div>
+{% else %}
+<div
+  class="rounded-lg border border-marmore-200 bg-marmore-100 p-6 text-center"
+>
+  <p class="text-sm text-marmore-600">Você não está logado.</p>
+  <p class="mt-3">
+    <a
+      href="{% url 'login' %}"
+      class="inline-block rounded-md bg-egeu-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-egeu-800"
+      >Entrar</a
+    >
+  </p>
+</div>
+{% endif %} {% endblock %}

@@ -3,18 +3,31 @@
 {% block titulo %}Notificações{% endblock %}
 
 {% block conteudo %}
-    <h1>Notificações</h1>
-    {% for nota in notas %}
-        <p>
-            {{ nota.mensagem }}
-            {% if not nota.lida %}
-                <form method="post" action="{% url 'marcar_lida' nota.id %}">
-                    {% csrf_token %}
-                    <button type="submit">Marcar como lida</button>
-                </form>
-            {% endif %}
-        </p>
-    {% empty %}
-        <p>Nenhuma notificação.</p>
-    {% endfor %}
+    <div class="mx-auto max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">Central de Avisos</p>
+        <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">Notificações</h1>
+
+        <div class="mt-6 space-y-3">
+            {% for nota in notas %}
+                <div class="flex flex-col justify-between gap-4 rounded-lg border p-4 transition sm:flex-row sm:items-center {% if not nota.lida %}border-ouro-500/60 bg-marmore-100 shadow-sm{% else %}border-marmore-200 bg-white opacity-75{% endif %}">
+                    <p class="text-sm leading-relaxed {% if not nota.lida %}font-medium text-egeu-900{% else %}text-marmore-600{% endif %}">
+                        {{ nota.mensagem }}
+                    </p>
+
+                    {% if not nota.lida %}
+                        <form method="post" action="{% url 'marcar_lida' nota.id %}" class="shrink-0">
+                            {% csrf_token %}
+                            <button type="submit" class="rounded-md bg-egeu-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-1">
+                                Marcar como lida
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="rounded-lg border border-marmore-200 bg-marmore-100 p-8 text-center">
+                    <p class="text-sm text-marmore-600">Nenhuma notificação.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
 {% endblock %}
