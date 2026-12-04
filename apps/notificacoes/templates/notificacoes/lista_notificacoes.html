@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block titulo %}Notificações{% endblock %}
+
+{% block conteudo %}
+    <div class="pagina-topo">
+        <div>
+            <h1>Notificações</h1>
+            <p class="dashboard-subtitulo">Avisos sobre os seus chamados.</p>
+        </div>
+        {% if notificacoes_nao_lidas %}
+        <form method="post" action="{% url 'marcar_todas_lidas' %}">
+            {% csrf_token %}
+            <button type="submit" class="botao-secundario">Marcar todas como lidas</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="painel">
+        {% for nota in notas %}
+            <a href="{% url 'abrir_notificacao' nota.id %}" class="chamado-item{% if not nota.lida %} nao-lida{% endif %}">
+                <div>
+                    <strong>{{ nota.mensagem }}</strong>
+                    <p class="chamado-meta">Chamado #{{ nota.chamado_id }} · {{ nota.data|date:"d/m/Y H:i" }}</p>
+                </div>
+                {% if not nota.lida %}
+                    <span class="badge badge-aberto">Nova</span>
+                {% endif %}
+            </a>
+        {% empty %}
+            <p class="vazio">Nenhuma notificação.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

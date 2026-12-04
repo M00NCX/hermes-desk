@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}
+    {% if form.instance.pk %}Editar serviço{% else %}Novo serviço{% endif %}
+{% endblock %}
+
+{% block conteudo %}
+    <div class="pagina-topo">
+        <div>
+            <h1>
+                {% if form.instance.pk %}
+                    Editar serviço
+                {% else %}
+                    Novo serviço
+                {% endif %}
+            </h1>
+
+            <p class="dashboard-subtitulo">
+                Configure os serviços oferecidos pela sua empresa.
+            </p>
+        </div>
+
+        <a href="{% url 'lista_servicos' %}" class="botao-secundario">
+            Voltar
+        </a>
+    </div>
+
+    <div class="painel">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="campo">
+                <label for="{{ form.setor.id_for_label }}">Setor</label>
+                {{ form.setor }}
+
+                {% if form.setor.errors %}
+                    <div class="erro-campo">
+                        {{ form.setor.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="campo">
+                <label for="{{ form.nome.id_for_label }}">Nome do serviço</label>
+                {{ form.nome }}
+
+                {% if form.nome.errors %}
+                    <div class="erro-campo">
+                        {{ form.nome.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="erro-campo">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="acoes-formulario">
+                <button type="submit" class="botao">
+                    {% if form.instance.pk %}
+                        Salvar alterações
+                    {% else %}
+                        Cadastrar serviço
+                    {% endif %}
+                </button>
+
+                <a href="{% url 'lista_servicos' %}" class="botao-secundario">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -9,4 +9,8 @@ urlpatterns = [
     path('<int:chamado_id>/criar_mensagem/', views.criar_mensagem, name='criar_mensagem'),
     path('<int:chamado_id>/criar_anexo/', views.criar_anexo, name='criar_anexo'),
     path('<int:chamado_id>/atualizar_chamado/', views.atualizar_chamado, name='atualizar_chamado'),
+    path('servicos/', views.lista_servicos, name='lista_servicos'),
+    path('servicos/novo/', views.criar_servico, name='criar_servico'),
+    path('servicos/<int:pk>/editar/', views.editar_servico, name='editar_servico'),
+    path('servicos/<int:pk>/excluir/', views.excluir_servico, name='excluir_servico'),
 ]

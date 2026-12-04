@@ -1,26 +1,32 @@
 from django.contrib.auth import login, logout
-from django.contrib.auth.forms import AuthenticationForm
-from django.shortcuts import redirect, render
+from django.contrib.auth.tokens import default_token_generator
+from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.contrib import messages
-from .models import Empresa, Usuario
-from .forms import UsuarioForm, EmpresaForm
-import logging
-import os
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
+from .models import Usuario, Setor
+from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarContaForm, SetorForm
+from .emails import enviar_convite
+from apps.chamados.models import chamados_do_usuario
 
 # Create your views here.
 
 def login_view(request):
     if request.method == "POST":
-        form = AuthenticationForm(request, data=request.POST)
+        form = LoginForm(request, data=request.POST)
         if form.is_valid():
-            login(request, form.get_user())
-            messages.success(request, "Login realizado.")
+            usuario = form.get_user()
+            login(request, usuario)
+            # Nós (administradores do sistema) usamos o Django Admin
+            if usuario.tipo == Usuario.Tipo.ADMIN:
+                return redirect("admin:index")
+            proxima = request.GET.get("next")
+            if proxima and url_has_allowed_host_and_scheme(proxima, allowed_hosts={request.get_host()}):
+                return redirect(proxima)
             return redirect("inicio")
-        messages.error(request, "E-mail ou senha incorretos.")
     else:
-        form = AuthenticationForm(request)
+        form = LoginForm(request)
     return render(request, "contas/login.html", {"form": form})
 
 def logout_view(request):
@@ -29,40 +35,154 @@ def logout_view(request):
         messages.success(request, "Logout realizado.")
     return redirect("login")
 
+@login_required
 def inicio_view(request):
-    return render(request, "contas/inicio.html")
+    chamados = chamados_do_usuario(request.user)
+    resumo = {
+        "abertos": chamados.filter(status="ABERTO").count(),
+        "em_andamento": chamados.filter(status="EM_ANDAMENTO").count(),
+        "fechados": chamados.filter(status="FECHADO").count(),
+        "recebidos": chamados.filter(responsavel=request.user).exclude(status__in=["FECHADO", "ARQUIVADO"]).count(),
+    }
+    return render(request, "contas/inicio.html", {"resumo": resumo})
+
+# Link enviado por e-mail para a empresa ou o funcionário definir a senha
+def finalizar_conta(request, uidb64, token):
+    try:
+        usuario = Usuario.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
+    except (TypeError, ValueError, OverflowError, Usuario.DoesNotExist):
+        usuario = None
+
+    if usuario is None or not default_token_generator.check_token(usuario, token):
+        messages.error(request, "Link inválido ou expirado. Peça um novo convite.")
+        return redirect("login")
+
+    if request.method == "POST":
+        form = FinalizarContaForm(usuario, request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Conta finalizada! Agora é só entrar com seu e-mail e senha.")
+            return redirect("login")
+    else:
+        form = FinalizarContaForm(usuario)
+    return render(request, "contas/finalizar_conta.html", {"form": form, "usuario": usuario})
+
+
+# ---------- Área de gerenciamento da empresa ----------
+
+def checar_empresa(usuario):
+    if not usuario.is_empresa:
+        raise PermissionDenied
 
 @login_required
-def criar_usuario(request):
-    if request.user.tipo != "ADMIN":
-        raise PermissionDenied
-    
-    if request.method == 'POST':
-        form = UsuarioForm(request.POST)
-        if form.is_valid():
-            usuario = form.save(commit=False)
-            usuario.set_password(request.POST.get('password'))
-            usuario.save()
-            return redirect('criar_usuario')
-        else:
-            messages.error(request, "Erro ao criar usuario.")
-    else:
-        form = UsuarioForm()
-    return render(request, 'contas/criar_usuario.html', {'form': form})
+def lista_funcionarios(request):
+    checar_empresa(request.user)
+    funcionarios = Usuario.objects.filter(empresa=request.user.empresa, tipo=Usuario.Tipo.FUNCIONARIO).order_by("setor", "nome")
+
+    return render(request, "contas/lista_funcionarios.html", {"funcionarios": funcionarios})
 
 @login_required
-def criar_empresa(request):
-    if request.user.tipo != "ADMIN":
-        raise PermissionDenied
-    
-    if request.method == 'POST':
-        form = EmpresaForm(request.POST)
+def criar_funcionario(request):
+    checar_empresa(request.user)
+    if request.method == "POST":
+        form = FuncionarioForm(request.POST)
         if form.is_valid():
-            empresa = form.save(commit=False)
-            empresa.save()
-            return redirect('criar_empresa')
-        else:
-            messages.error(request, "Erro ao cadastrar empresa.")
+            funcionario = form.save(commit=False)
+            funcionario.tipo = Usuario.Tipo.FUNCIONARIO
+            funcionario.empresa = request.user.empresa
+            funcionario.set_unusable_password()
+            funcionario.save()
+            enviar_convite(request, funcionario)
+            messages.success(request, f"Funcionário cadastrado. Convite enviado para {funcionario.email}.")
+            return redirect("lista_funcionarios")
     else:
-        form = EmpresaForm()
-    return render(request, 'contas/criar_empresa.html', {'form': form})
+        form = FuncionarioForm()
+    return render(request, "contas/form_funcionario.html", {"form": form, "titulo": "Novo funcionário"})
+
+@login_required
+def editar_funcionario(request, usuario_id):
+    checar_empresa(request.user)
+    funcionario = get_object_or_404(
+        Usuario, id=usuario_id, empresa=request.user.empresa, tipo=Usuario.Tipo.FUNCIONARIO
+    )
+    if request.method == "POST":
+        form = EditarFuncionarioForm(request.POST, instance=funcionario)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Funcionário atualizado.")
+            return redirect("lista_funcionarios")
+    else:
+        form = EditarFuncionarioForm(instance=funcionario)
+    return render(request, "contas/form_funcionario.html", {"form": form, "titulo": f"Editar {funcionario.nome}"})
+
+@login_required
+def reenviar_convite(request, usuario_id):
+    checar_empresa(request.user)
+    funcionario = get_object_or_404(
+        Usuario, id=usuario_id, empresa=request.user.empresa, tipo=Usuario.Tipo.FUNCIONARIO
+    )
+    if request.method == "POST" and not funcionario.conta_finalizada:
+        enviar_convite(request, funcionario)
+        messages.success(request, f"Convite reenviado para {funcionario.email}.")
+    return redirect("lista_funcionarios")
+
+
+@login_required
+def lista_setores(request):
+
+    if not request.user.is_empresa:
+        return redirect('inicio')
+
+    setores = Setor.objects.filter(empresa=request.user.empresa).order_by('nome')
+
+    return render(request, 'contas/lista_setores.html',{'setores': setores})
+
+
+@login_required
+def criar_setor(request):
+
+    if not request.user.is_empresa:
+        return redirect('inicio')
+
+    if request.method == 'POST':
+        form = SetorForm(request.POST)
+        if form.is_valid():
+            setor = form.save(commit=False)
+            setor.empresa = request.user.empresa
+            setor.save()
+
+            messages.success(request, 'Setor cadastrado com sucesso!')
+            return redirect('lista_setores')
+    else:
+        form = SetorForm()
+
+    return render(request,'contas/form_setores.html',{'form': form})
+
+@login_required
+def editar_setor(request, pk):
+
+    setor = get_object_or_404(Setor,pk=pk,empresa=request.user.empresa)
+    if request.method == 'POST':
+        form = SetorForm(request.POST, instance=setor)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Setor atualizado com sucesso!')
+            return redirect('lista_setores')
+    else:
+        form = SetorForm(instance=setor)
+
+    return render(request, 'contas/form_setores.html', {'form': form})
+
+
+@login_required
+def excluir_setor(request, pk):
+
+    setor = get_object_or_404(Setor,pk=pk,empresa=request.user.empresa)
+
+    if request.method == 'POST':
+        setor.delete()
+        messages.success(request, 'Setor excluído com sucesso!')
+        return redirect('lista_setores')
+
+    return render(request, 'contas/lista_setores', {'setor': setor})

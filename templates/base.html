@@ -82,20 +82,8 @@
             <a
               href="{% url 'lista_notificacoes' %}"
               class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
-              >Notificações</a
+              >Notificações {% if notificacoes_nao_lidas %}({{ notificacoes_nao_lidas }}){% endif %}</a
             >
-            {% if user.tipo == "ADMIN" %}
-            <a
-              href="{% url 'criar_usuario' %}"
-              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
-              >Criar usuário</a
-            >
-            <a
-              href="{% url 'criar_empresa' %}"
-              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
-              >Criar empresa</a
-            >
-            {% endif %}
           </nav>
         </div>
 

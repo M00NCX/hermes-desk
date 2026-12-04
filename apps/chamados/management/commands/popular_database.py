@@ -6,28 +6,18 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from faker import Faker
 
-from apps.chamados.models import Anexo, Chamado, Historico, Mensagem
-from apps.contas.models import Empresa, Usuario
+from apps.chamados.models import Anexo, Chamado, Historico, Mensagem, servicos_do_setor
+from apps.contas.models import Empresa, Setor, Usuario
 from apps.notificacoes.models import Notificacao
 
-SETORES = ["RH", "TI", "SERVICOS_GERAIS", "FINANCEIRO", "SEGURANCA"]
-TIPOS_CHAMADO = [
-    "FUNCIONALIDADE",
-    "PROBLEMA",
-    "BUG",
-    "MELHORIA",
-    "CADASTRO",
-    "COMPRAS",
-    "MANUTENCAO",
-    "FOLGA",
-    "OUTRO",
-]
-STATUS_CHAMADO = ["ABERTO", "EM_ANDAMENTO", "FECHADO", "ARQUIVADO"]
-PRIORIDADES = ["BAIXA", "MEDIA", "ALTA"]
+SETORES = Setor.values
+TIPOS_CHAMADO = Chamado.Tipo.values
+STATUS_CHAMADO = Chamado.Status.values
+PRIORIDADES = Chamado.Prioridade.values
 
-N_FILIAIS = 19
-USUARIOS_POR_EMPRESA = 10
-N_CHAMADOS = 200
+N_EMPRESAS = 5
+FUNCIONARIOS_POR_EMPRESA = 10
+N_CHAMADOS = 150
 SENHA_TESTE = "senha123"
 
 # O Faker em pt_BR não traduz sentence() e paragraph(): esses métodos caem no latim.
@@ -111,7 +101,7 @@ def telefone_br(fake):
 
 
 class Command(BaseCommand):
-    help = "Popula o banco com centenas de registros de teste usando o Faker."
+    help = "Popula o banco com empresas, funcionários e chamados de teste usando o Faker."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -123,58 +113,57 @@ class Command(BaseCommand):
         # então ele é calculado uma vez e copiado para cada registro.
         senha_hash = make_password(SENHA_TESTE)
 
-        matriz = self._criar_empresa(fake, tipo_unidade="MATRIZ")
-        empresas = [matriz]
-        for _ in range(N_FILIAIS):
-            empresas.append(self._criar_empresa(fake, tipo_unidade="FILIAL", matriz=matriz))
+        empresas = [self._criar_empresa(fake) for _ in range(N_EMPRESAS)]
 
         usuarios = []
         for empresa in empresas:
-            for indice in range(USUARIOS_POR_EMPRESA):
-                tipo = "ATENDENTE" if indice == 0 else random.choice(["CLIENTE", "ATENDENTE"])
-                usuario = Usuario(
+            # Conta de acesso da empresa (mesmo e-mail cadastrado na empresa)
+            usuarios.append(self._criar_usuario(
+                email=empresa.email, nome=empresa.nome, telefone=empresa.telefone,
+                tipo=Usuario.Tipo.EMPRESA, empresa=empresa, setor="", senha_hash=senha_hash,
+            ))
+            # Funcionários distribuídos entre os setores (cada setor fica com pelo menos um)
+            for indice in range(FUNCIONARIOS_POR_EMPRESA):
+                usuarios.append(self._criar_usuario(
                     email=Usuario.objects.normalize_email(fake.unique.email()),
-                    nome=fake.name()[:100],
-                    telefone=telefone_br(fake),
-                    tipo=tipo,
-                    empresa=empresa,
-                    setor=random.choice(SETORES),
-                    password=senha_hash,
-                )
-                usuario.full_clean()
-                usuario.save()
-                usuarios.append(usuario)
+                    nome=fake.name()[:100], telefone=telefone_br(fake),
+                    tipo=Usuario.Tipo.FUNCIONARIO, empresa=empresa,
+                    setor=SETORES[indice % len(SETORES)], senha_hash=senha_hash,
+                ))
 
         total_mensagens = 0
         for _ in range(N_CHAMADOS):
             empresa = random.choice(empresas)
             da_empresa = [usuario for usuario in usuarios if usuario.empresa_id == empresa.id]
-            atendentes = [usuario for usuario in da_empresa if usuario.tipo == "ATENDENTE"]
             solicitante = random.choice(da_empresa)
-            responsavel = random.choice(atendentes or da_empresa)
+
+            # 1. Destino: setor -> funcionário do setor -> serviço do setor
+            setor = random.choice(SETORES)
+            do_setor = [u for u in da_empresa if u.setor == setor and u.id != solicitante.id]
+            if not do_setor:
+                continue
+            responsavel = random.choice(do_setor)
+            servico = random.choice(servicos_do_setor(setor))[0]
 
             titulo, descricao = random.choice(CHAMADOS_EXEMPLO)
             chamado = Chamado.objects.create(
+                setor=setor,
+                responsavel=responsavel,
+                servico=servico,
                 titulo=titulo,
                 descricao=descricao,
-                setor=random.choice(SETORES),
                 tipo=random.choice(TIPOS_CHAMADO),
                 status=random.choice(STATUS_CHAMADO),
                 prioridade=random.choice(PRIORIDADES),
                 prazo=fake.date_between(start_date="-30d", end_date="+60d"),
                 empresa=empresa,
                 solicitante=solicitante,
-                responsavel=responsavel,
             )
-
-            outros = [usuario for usuario in da_empresa if usuario.id != solicitante.id]
-            if outros:
-                chamado.em_copia.set(random.sample(outros, k=min(2, len(outros))))
 
             for _ in range(random.randint(1, 3)):
                 Mensagem.objects.create(
                     chamado=chamado,
-                    autor=random.choice(da_empresa),
+                    autor=random.choice([solicitante, responsavel]),
                     mensagem=random.choice(MENSAGENS),
                 )
                 total_mensagens += 1
@@ -198,22 +187,28 @@ class Command(BaseCommand):
                 save=True,
             )
 
+        total_chamados = Chamado.objects.filter(empresa__in=empresas).count()
         self.stdout.write(self.style.SUCCESS(
             f"Banco populado: {len(empresas)} empresas, {len(usuarios)} usuários, "
-            f"{N_CHAMADOS} chamados, {total_mensagens} mensagens, "
-            f"{N_CHAMADOS} históricos, {N_CHAMADOS} notificações e {N_CHAMADOS} anexos."
+            f"{total_chamados} chamados e {total_mensagens} mensagens."
         ))
-        self.stdout.write(f"Senha dos usuários de teste: {SENHA_TESTE}")
+        self.stdout.write(f"Login da empresa = e-mail da empresa. Senha de todos os usuários de teste: {SENHA_TESTE}")
+        for empresa in empresas:
+            self.stdout.write(f"  {empresa.nome}: {empresa.email}")
 
-    def _criar_empresa(self, fake, tipo_unidade, matriz=None):
+    def _criar_empresa(self, fake):
         empresa = Empresa(
             nome=fake.company()[:100],
             cnpj=fake.unique.cnpj(),
             email=fake.unique.company_email(),
             telefone=telefone_br(fake),
-            tipo_unidade=tipo_unidade,
-            matriz=matriz,
         )
         empresa.full_clean()
         empresa.save()
         return empresa
+
+    def _criar_usuario(self, senha_hash, **dados):
+        usuario = Usuario(password=senha_hash, **dados)
+        usuario.full_clean()
+        usuario.save()
+        return usuario

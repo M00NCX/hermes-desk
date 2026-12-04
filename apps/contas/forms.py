@@ -1,12 +1,56 @@
 from django import forms
-from .models import Empresa, Usuario
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from .models import Usuario, Setor, telefone_validator
 
-class UsuarioForm(forms.ModelForm):
+
+# Login padrão do Django + bloqueio de empresas desativadas no admin
+class LoginForm(AuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.empresa and not user.empresa.ativa:
+            raise forms.ValidationError("O acesso desta empresa está desativado.", code="inactive")
+
+
+# Formulário usado pela empresa para cadastrar/editar seus funcionários
+class FuncionarioForm(forms.ModelForm):
     class Meta:
         model = Usuario
-        fields = ['nome', 'setor', 'telefone', 'email', 'empresa', 'tipo']
+        fields = ['nome', 'email', 'setor', 'telefone']
 
-class EmpresaForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['setor'].required = True
+        # Depois de criada a conta, o e-mail (login) não muda
+        if self.instance.pk:
+            self.fields['email'].disabled = True
+
+
+class EditarFuncionarioForm(FuncionarioForm):
+    class Meta(FuncionarioForm.Meta):
+        fields = FuncionarioForm.Meta.fields + ['is_active']
+        labels = {'is_active': 'Conta ativa'}
+
+
+# Tela do link "finalize sua conta": o usuário confirma o telefone e define a senha
+class FinalizarContaForm(SetPasswordForm):
+    telefone = forms.CharField(
+        label="Telefone", max_length=15, required=False,
+        validators=[telefone_validator],
+        help_text="Formato (XX) XXXXX-XXXX",
+    )
+
+    field_order = ['telefone', 'new_password1', 'new_password2']
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.fields['telefone'].initial = user.telefone
+
+    def save(self, commit=True):
+        self.user.telefone = self.cleaned_data['telefone'] or None
+        return super().save(commit)
+
+
+class SetorForm(forms.ModelForm):
     class Meta:
-        model = Empresa
-        fields = ['nome', 'cnpj', 'email', 'telefone', 'tipo_unidade', 'matriz']
+        model = Setor
+        fields = ['nome']
