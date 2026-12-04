@@ -13,21 +13,30 @@
         <aside class="menu-lateral">
             <div class="menu-topo">
                 <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="menu-logo">
+                {% if user.empresa %}
+                <p class="menu-empresa">{{ user.empresa.nome }}</p>
+                {% endif %}
             </div>
 
             <nav class="menu-links">
                 <a href="{% url 'inicio' %}">Início</a>
                 <a href="{% url 'lista_chamados' %}">Chamados</a>
-                <a href="{% url 'lista_notificacoes' %}">Notificações</a>
-                {% if user.tipo == "ADMIN" %}
-                <a href="{% url 'criar_usuario' %}">Criar usuário</a>
-                <a href="{% url 'criar_empresa' %}">Criar empresa</a>
+                <a href="{% url 'criar_chamado' %}">Novo chamado</a>
+                <a href="{% url 'lista_notificacoes' %}">
+                    Notificações
+                    {% if notificacoes_nao_lidas %}<span class="menu-contador">{{ notificacoes_nao_lidas }}</span>{% endif %}
+                </a>
+                {% if user.is_empresa %}
+                <a href="{% url 'lista_funcionarios' %}">Funcionários</a>
+                {% endif %}
+                {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}">Django Admin</a>
                 {% endif %}
             </nav>
 
             <div class="menu-rodape">
                 <p class="menu-usuario">{{ user.nome }}</p>
-                <p class="menu-info">{{ user.tipo }} · {{ user.empresa }}</p>
+                <p class="menu-info">{{ user.get_tipo_display }}{% if user.setor %} · {{ user.get_setor_display }}{% endif %}</p>
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="menu-sair">Sair</button>
@@ -37,13 +46,12 @@
         {% endif %}
 
         <main class="{% if user.is_authenticated %}area-principal{% else %}conteudo{% endif %}">
-            {% if messages %}
-                {% for message in messages %}
-                    <p>{{ message }}</p>
-                {% endfor %}
-            {% endif %}
+            {% for message in messages %}
+                <p class="alerta alerta-{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
             {% block conteudo %}{% endblock %}
         </main>
     </div>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -6,16 +6,64 @@
     <div class="pagina-topo">
         <div>
             <h1>Novo chamado</h1>
-            <p class="dashboard-subtitulo">Preencha os dados para abrir uma solicitação.</p>
+            <p class="dashboard-subtitulo">Escolha para quem vai o chamado e depois descreva o que precisa.</p>
         </div>
         <a href="{% url 'lista_chamados' %}" class="botao-secundario">Voltar</a>
     </div>
 
-    <div class="painel painel-form">
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="painel painel-form">
+            <h2><span class="etapa">1</span> Destino</h2>
+            {{ form.setor.as_field_group }}
+            {{ form.responsavel.as_field_group }}
+            {{ form.servico.as_field_group }}
+        </div>
+
+        <div class="painel painel-form">
+            <h2><span class="etapa">2</span> Detalhes</h2>
+            {{ form.titulo.as_field_group }}
+            {{ form.tipo.as_field_group }}
+            {{ form.prioridade.as_field_group }}
+            {{ form.descricao.as_field_group }}
+            {{ form.anexos.as_field_group }}
+            {{ form.prazo.as_field_group }}
             <button type="submit">Abrir chamado</button>
-        </form>
-    </div>
+        </div>
+    </form>
+
+    {{ dados_destino|json_script:"dados-destino" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Ao escolher o setor, mostra só os funcionários e os serviços daquele setor
+    const dados = JSON.parse(document.getElementById("dados-destino").textContent);
+    const campoSetor = document.getElementById("id_setor");
+    const campoFuncionario = document.getElementById("id_responsavel");
+    const campoServico = document.getElementById("id_servico");
+
+    function preencher(select, opcoes, textoVazio) {
+        const valorAtual = select.value;
+        select.innerHTML = "";
+        select.add(new Option(textoVazio, ""));
+        opcoes.forEach(([valor, texto]) => select.add(new Option(texto, valor)));
+        select.value = valorAtual;
+        select.disabled = opcoes.length === 0;
+    }
+
+    function atualizarDestino() {
+        const setor = campoSetor.value;
+        const usuarios = dados.usuarios[setor] || [];
+        preencher(campoFuncionario, usuarios,
+            !setor ? "Escolha o setor primeiro" :
+            usuarios.length ? "Escolha o funcionário" : "Nenhum funcionário neste setor");
+        preencher(campoServico, setor ? dados.servicos[setor] : [],
+            setor ? "Escolha o serviço" : "Escolha o setor primeiro");
+    }
+
+    campoSetor.addEventListener("change", atualizarDestino);
+    atualizarDestino();
+</script>
 {% endblock %}

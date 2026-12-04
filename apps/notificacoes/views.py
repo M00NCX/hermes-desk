@@ -6,13 +6,26 @@ from .models import Notificacao
 
 @login_required
 def lista_notificacoes(request):
-    notas = request.user.notificacoes.all().order_by("-data")
+    notas = request.user.notificacoes.select_related("chamado").order_by("-data")
     return render(request, "notificacoes/lista.html", {"notas": notas})
 
+# Abrir a notificação marca como lida e leva direto ao chamado
 @login_required
-def marcar_lida(request, notificacao_id):
+def abrir_notificacao(request, notificacao_id):
     nota = get_object_or_404(Notificacao, id=notificacao_id, usuario=request.user)
+    nota.lida = True
+    nota.save()
+    return redirect("detalhes_chamado", chamado_id=nota.chamado_id)
+
+@login_required
+def marcar_todas_lidas(request):
     if request.method == "POST":
-        nota.lida = True
-        nota.save()
+        request.user.notificacoes.filter(lida=False).update(lida=True)
     return redirect("lista_notificacoes")
+
+# Context processor (registrado no settings.py): deixa a quantidade de notificações
+# não lidas disponível em todos os templates, para o contador do menu lateral
+def notificacoes_nao_lidas(request):
+    if request.user.is_authenticated:
+        return {"notificacoes_nao_lidas": request.user.notificacoes.filter(lida=False).count()}
+    return {}

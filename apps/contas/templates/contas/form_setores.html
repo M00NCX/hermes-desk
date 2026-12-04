@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}
+    {% if form.instance.pk %}Editar setor{% else %}Novo setor{% endif %}
+{% endblock %}
+
+{% block conteudo %}
+    <div class="pagina-topo">
+        <div>
+            <h1>
+                {% if form.instance.pk %}
+                    Editar setor
+                {% else %}
+                    Novo setor
+                {% endif %}
+            </h1>
+
+            <p class="dashboard-subtitulo">
+                Gerencie os setores da {{ user.empresa.nome }}.
+            </p>
+        </div>
+
+        <a href="{% url 'lista_setores' %}" class="botao-secundario">
+            Voltar
+        </a>
+    </div>
+
+    <div class="painel">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="campo">
+                <label for="{{ form.nome.id_for_label }}">Nome do setor</label>
+                {{ form.nome }}
+
+                {% if form.nome.errors %}
+                    <div class="erro-campo">
+                        {{ form.nome.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="erro-campo">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="acoes-formulario">
+                <button type="submit" class="botao">
+                    {% if form.instance.pk %}
+                        Salvar alterações
+                    {% else %}
+                        Cadastrar setor
+                    {% endif %}
+                </button>
+
+                <a href="{% url 'lista_setores' %}" class="botao-secundario">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -62,6 +62,19 @@ a:hover {
   margin: 0 auto 28px;
 }
 
+.menu-empresa {
+  margin: -16px 0 24px;
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--branco);
+  background: rgba(75, 111, 224, 0.2);
+  border: 1px solid rgba(75, 111, 224, 0.5);
+  border-radius: 6px;
+  word-break: break-word;
+}
+
 .menu-links {
   display: flex;
   flex-direction: column;
@@ -567,4 +580,143 @@ button:hover,
   .login-logo {
     width: 240px;
   }
+}
+
+/* Mensagens (django.contrib.messages) */
+.alerta {
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  background: var(--azul-claro);
+  border: 1px solid var(--azul-medio);
+}
+
+.alerta-success {
+  background: #d1fae5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.alerta-error {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+/* Contador de notificações no menu */
+.menu-contador {
+  background: var(--azul);
+  color: var(--branco);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.nao-lida strong {
+  color: var(--azul);
+}
+
+/* Etapas do formulário de chamado */
+.etapa {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--azul);
+  color: var(--branco);
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+.painel-form textarea {
+  max-width: 100%;
+}
+
+.helptext {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: -10px;
+  margin-bottom: 12px;
+}
+
+.errorlist {
+  color: #991b1b;
+  font-size: 13px;
+  padding-left: 18px;
+  margin: 0 0 8px;
+}
+
+/* Filtros da lista de chamados */
+.filtros {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0 20px;
+}
+
+.filtros select {
+  width: auto;
+  margin: 0;
+}
+
+.atrasado {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+/* Tabela de funcionários */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabela th,
+.tabela td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--azul-medio);
+}
+
+.tabela .acoes {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.tabela .acoes form {
+  margin: 0;
+}
+
+.botao-link {
+  background: none;
+  color: var(--azul);
+  padding: 0;
+  font-size: 14px;
+}
+
+.botao-link:hover {
+  background: none;
+  color: var(--azul-escuro);
+  text-decoration: underline;
+}
+
+/* Campos do formulário "finalize sua conta" */
+.form-login input {
+  width: 100%;
+  max-width: none;
+  padding: 12px 14px;
+  background: var(--azul-claro);
+  border-radius: 6px;
+}
+
+.form-login ul {
+  font-size: 12px;
+  color: #6b7280;
+  padding-left: 18px;
 }

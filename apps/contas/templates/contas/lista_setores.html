@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Setores{% endblock %}
+
+{% block conteudo %}
+    <div class="pagina-topo">
+        <div>
+            <h1>Setores</h1>
+            <p class="dashboard-subtitulo">
+                Gerencie os setores da {{ user.empresa.nome }}.
+            </p>
+        </div>
+        <a href="{% url 'criar_setor' %}" class="botao">Novo setor</a>
+    </div>
+
+    <div class="painel">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Funcionários</th>
+                    <th>Serviços</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for setor in setores %}
+                <tr>
+                    <td>{{ setor.nome }}</td>
+                    <td>{{ setor.funcionarios.count }}</td>
+                    <td>{{ setor.servicos.count }}</td>
+                    <td class="acoes">
+                        <a href="{% url 'editar_setor' setor.id %}">Editar</a>
+
+                        <form method="post"
+                              action="{% url 'excluir_setor' setor.id %}"
+                              onsubmit="return confirm('Tem certeza que deseja excluir este setor?')">
+                              {% csrf_token %}
+                              <button type="submit" class="botao-link">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="vazio">
+                        Nenhum setor cadastrado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

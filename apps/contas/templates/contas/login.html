@@ -13,22 +13,23 @@
     <div class="login-esquerda">
         <div class="login-marca">
             <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
-            <p class="login-produto">UAtendimento ágil do <strong>chamado à solução</strong></p>
+            <p class="login-produto">Atendimento ágil do <strong>chamado à solução</strong></p>
         </div>
         <p class="login-copy">© 2026 Hermes Desk</p>
     </div>
 
     <div class="login-direita">
         <div class="login-caixa">
-            <p class="login-rotulo">ÁREA DO CLIENTE</p>
+            <p class="login-rotulo">EMPRESAS E FUNCIONÁRIOS</p>
             <h1>Acesse sua conta</h1>
             <p class="login-subtitulo">Entre para abrir solicitações e acompanhar seus atendimentos.</p>
 
-            {% if messages %}
             {% for message in messages %}
-            <p class="login-erro">{{ message }}</p>
+            <p class="alerta alerta-{{ message.tags }}">{{ message }}</p>
             {% endfor %}
-            {% endif %}
+            {% for erro in form.non_field_errors %}
+            <p class="alerta alerta-error">{{ erro }}</p>
+            {% endfor %}
 
             <form method="post">
                 {% csrf_token %}

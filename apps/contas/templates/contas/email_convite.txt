@@ -1,0 +1,13 @@
+Olá, {{ usuario.nome }}!
+
+{% if usuario.is_empresa %}A empresa {{ usuario.empresa.nome }} foi cadastrada no Hermes Desk.{% else %}{{ usuario.empresa.nome }} criou uma conta para você no Hermes Desk.{% endif %}
+
+Para finalizar sua conta e definir sua senha, acesse o link abaixo:
+
+{{ link }}
+
+Depois disso, entre no sistema usando o e-mail {{ usuario.email }}.
+
+Se você não esperava este e-mail, pode ignorá-lo.
+
+Equipe Hermes Desk

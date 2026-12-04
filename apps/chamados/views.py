@@ -1,105 +1,105 @@
 from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Anexo, Chamado, Historico
-from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm
-from apps.contas.models import Usuario
+from django.core.mail import send_mail
+from django.urls import reverse
+from django.utils import timezone
+from .models import Anexo, Chamado, Historico, chamados_do_usuario, Servico
+from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm, ServicoForm
 from apps.notificacoes.models import Notificacao
 from django.contrib import messages
 import logging
 import os
 
+logger = logging.getLogger(__name__)
+
 # Create your views here.
 
 @login_required
 def lista_chamados(request):
-    if request.user.tipo == 'ADMIN':
-        chamados = Chamado.objects.all()
-    elif request.user.tipo == 'ATENDENTE':
-        chamados = Chamado.objects.filter(setor=request.user.setor)
-    else:
-        chamados = Chamado.objects.filter(solicitante=request.user)
-    return render(request, 'chamados/lista_chamados.html', {'chamados': chamados})
+    chamados = chamados_do_usuario(request.user).select_related("responsavel", "solicitante")
+
+    # Filtros simples pela URL: ?caixa=recebidos|enviados e ?status=ABERTO...
+    caixa = request.GET.get("caixa", "")
+    if caixa == "recebidos":
+        chamados = chamados.filter(responsavel=request.user)
+    elif caixa == "enviados":
+        chamados = chamados.filter(solicitante=request.user)
+
+    status = request.GET.get("status", "")
+    if status:
+        chamados = chamados.filter(status=status)
+
+    return render(request, 'chamados/lista_chamados.html', {
+        'chamados': chamados,
+        'caixa': caixa,
+        'status': status,
+        'status_choices': Chamado.Status.choices,
+        'hoje': timezone.localdate(),
+    })
 
 @login_required
 def criar_chamado(request):
-    #estava comentado mas n entendi o motivo, se precisar dele deve-se descomentar
     if request.user.empresa is None:
         messages.error(request, "Seu usuário não tem empresa. Não é possível abrir chamado.")
         return redirect('lista_chamados')
 
     if request.method == 'POST':
-        form = ChamadoForm(request.POST)
+        form = ChamadoForm(request.user, request.POST, request.FILES)
         if form.is_valid():
             chamado = form.save(commit=False)
             chamado.solicitante = request.user
             chamado.empresa = request.user.empresa
             chamado.save()
-            Historico.objects.create(
-                chamado=chamado,
-                usuario=request.user,
-                descricao="Chamado aberto",
-            )
-            atendentes = Usuario.objects.filter(tipo="ATENDENTE", setor=chamado.setor)
-            avisar(chamado, f"Novo chamado: {chamado.titulo}", atendentes)
-            messages.success(request, "Chamado aberto.")
+            for arquivo in form.cleaned_data['anexos']:
+                Anexo.objects.create(chamado=chamado, arquivo=arquivo, enviado_por=request.user)
+            registrar(chamado, request.user, "Chamado aberto")
+            avisar(chamado, f"Você recebeu um novo chamado: {chamado.titulo}", [chamado.responsavel])
+            enviar_email_novo_chamado(request, chamado)
+            messages.success(request, f"Chamado #{chamado.id} aberto.")
             return redirect('detalhes_chamado', chamado_id=chamado.id)
-        else:
-            messages.error(request, "Erro ao abrir chamado.")
+        messages.error(request, "Verifique os campos do formulário.")
     else:
-        form = ChamadoForm()
-    return render(request, 'chamados/form_chamado.html', {'form': form})
+        form = ChamadoForm(request.user)
+    return render(request, 'chamados/form_chamado.html', {
+        'form': form,
+        'dados_destino': form.dados_destino(),
+    })
 
 @login_required
 def detalhes_chamado(request, chamado_id):
-    chamado = get_object_or_404(Chamado, id=chamado_id)
+    chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
     return render(request, 'chamados/detalhes_chamado.html', {
         'chamado': chamado,
+        'pode_atualizar': request.user == chamado.responsavel,
         "form_status": StatusChamadoForm(instance=chamado),
-        "historico": chamado.historico_set.all(),
-        "mensagens": chamado.mensagem_set.all(),
-        "anexos": chamado.anexo_set.all(),
+        "historico": chamado.historico_set.select_related("usuario"),
+        "mensagens": chamado.mensagem_set.select_related("autor"),
+        "anexos": chamado.anexo_set.select_related("enviado_por"),
         "form_mensagem": MensagemForm(),
         "form_anexo": AnexoForm(),
     })
 
+# Só o funcionário que recebeu o chamado atualiza o status
 @login_required
 def atualizar_chamado(request, chamado_id):
-    chamado = get_object_or_404(Chamado, id=chamado_id)
-    if (request.user.tipo != "ADMIN" and (request.user != chamado.responsavel and chamado.responsavel)) or request.method != "POST":
+    chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
+    if request.user != chamado.responsavel or request.method != "POST":
         return redirect("detalhes_chamado", chamado_id=chamado.id)
 
     status_antes = chamado.get_status_display()
-    responsavel_antes = chamado.responsavel if chamado.responsavel else None
-    prioridade_antes = chamado.get_prioridade_display()
-
     form = StatusChamadoForm(request.POST, instance=chamado)
-    if form.is_valid():
+    if form.is_valid() and form.has_changed():
         form.save()
-        partes = []
-        if status_antes != chamado.get_status_display():
-            partes.append(f"Status: {status_antes} → {chamado.get_status_display()}")
-        if responsavel_antes != chamado.responsavel:
-            partes.append(f"Responsável: {chamado.responsavel.nome}" if chamado.responsavel else "Responsável: Sem responsável")
-        if prioridade_antes != chamado.get_prioridade_display():
-            partes.append(f"Prioridade: {prioridade_antes} → {chamado.get_prioridade_display()}")
-        if partes:
-            Historico.objects.create(
-                chamado=chamado,
-                usuario=request.user,
-                descricao="; ".join(partes),
-            )
-            avisar(
-                chamado,
-                f"Chamado atualizado: {chamado.titulo}",
-                {chamado.solicitante, chamado.responsavel} - {request.user},
-            )
+        registrar(chamado, request.user, f"Status: {status_antes} → {chamado.get_status_display()}")
+        avisar(chamado, f"Status do chamado \"{chamado.titulo}\": {chamado.get_status_display()}", [chamado.solicitante])
+        messages.success(request, "Status atualizado.")
     return redirect("detalhes_chamado", chamado_id=chamado.id)
 
 @login_required
 def criar_mensagem(request, chamado_id):
-    chamado = get_object_or_404(Chamado, id=chamado_id)
-    if chamado.status == 'ARQUIVADO':
+    chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
+    if chamado.status == Chamado.Status.ARQUIVADO:
         messages.error(request, "Chamado arquivado. Não é possível enviar mensagem.")
         return redirect('detalhes_chamado', chamado_id=chamado.id)
     if request.method == "POST":
@@ -109,11 +109,7 @@ def criar_mensagem(request, chamado_id):
             mensagem.chamado = chamado
             mensagem.autor = request.user
             mensagem.save()
-            destinos = {chamado.solicitante, chamado.responsavel}
-            destinos.update(chamado.em_copia.all())
-            destinos.discard(request.user)
-            avisar(chamado, f"Nova mensagem em {chamado.titulo}", destinos)
-            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.user.nome} enviou uma mensagem",)
+            avisar(chamado, f"Nova mensagem em {chamado.titulo}", participantes(chamado, request.user))
             messages.success(request, "Mensagem enviada.")
         else:
             messages.error(request, "Escreva uma mensagem para enviar.")
@@ -121,8 +117,8 @@ def criar_mensagem(request, chamado_id):
 
 @login_required
 def criar_anexo(request, chamado_id):
-    chamado = get_object_or_404(Chamado, id=chamado_id)
-    if chamado.status == 'ARQUIVADO':
+    chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
+    if chamado.status == Chamado.Status.ARQUIVADO:
         messages.error(request, "Chamado arquivado. Não é possível enviar anexo.")
         return redirect('detalhes_chamado', chamado_id=chamado.id)
     if request.method == "POST":
@@ -132,16 +128,17 @@ def criar_anexo(request, chamado_id):
             anexo.chamado = chamado
             anexo.enviado_por = request.user
             anexo.save()
-            Historico.objects.create(chamado=chamado,usuario=request.user,descricao=f"{chamado.user.nome} anexou um arquivo",)
+            registrar(chamado, request.user, f"Anexou o arquivo {anexo.nome_arquivo}")
+            avisar(chamado, f"Novo anexo em {chamado.titulo}", participantes(chamado, request.user))
             messages.success(request, "Arquivo enviado.")
         else:
             messages.error(request, "Erro ao enviar arquivo.")
     return redirect("detalhes_chamado", chamado_id=chamado.id)
-logger = logging.getLogger(__name__)
 
 @login_required
 def baixar_anexo(request, anexo_id):
-    anexo = get_object_or_404(Anexo, id=anexo_id)
+    # O anexo só é baixado por quem pode ver o chamado dele
+    anexo = get_object_or_404(Anexo, id=anexo_id, chamado__in=chamados_do_usuario(request.user))
     try:
         arquivo = anexo.arquivo.open('rb')
     except FileNotFoundError:
@@ -152,6 +149,16 @@ def baixar_anexo(request, anexo_id):
     return FileResponse(arquivo, as_attachment=True,
                         filename=os.path.basename(anexo.arquivo.name))
 
+
+# ---------- Funções auxiliares ----------
+
+def registrar(chamado, usuario, descricao):
+    Historico.objects.create(chamado=chamado, usuario=usuario, descricao=descricao)
+
+# Quem participa da conversa (solicitante e funcionário), menos quem fez a ação
+def participantes(chamado, autor):
+    return {chamado.solicitante, chamado.responsavel} - {autor}
+
 def avisar(chamado, texto, usuarios):
     for usuario in usuarios:
         if usuario is not None:
@@ -160,3 +167,81 @@ def avisar(chamado, texto, usuarios):
                 chamado=chamado,
                 mensagem=texto,
             )
+
+def enviar_email_novo_chamado(request, chamado):
+    link = request.build_absolute_uri(reverse("detalhes_chamado", args=[chamado.id]))
+    send_mail(
+        subject=f"Hermes Desk - Novo chamado #{chamado.id}",
+        message=(
+            f"Olá, {chamado.responsavel.nome}!\n\n"
+            f"{chamado.solicitante.nome} abriu um chamado para você:\n"
+            f"{chamado.titulo} ({chamado.get_servico_display()} · prioridade {chamado.get_prioridade_display()})\n"
+            f"Prazo: {chamado.prazo:%d/%m/%Y}\n\n"
+            f"Acesse: {link}\n"
+        ),
+        from_email=None,
+        recipient_list=[chamado.responsavel.email],
+        fail_silently=True,
+    )
+
+
+@login_required
+def lista_servicos(request):
+
+    if not request.user.is_empresa:
+        return redirect('home')
+
+    servicos = Servico.objects.filter(setor__empresa=request.user.empresa).select_related('setor').order_by('setor__nome', 'nome')
+
+    return render(request,'chamados/lista_servicos.html',{'servicos': servicos})
+
+
+@login_required
+def criar_servico(request):
+
+    if not request.user.is_empresa:
+        return redirect('home')
+
+    if request.method == 'POST':
+        form = ServicoForm(request.user.empresa,request.POST)
+
+        if form.is_valid():
+            servico = form.save(commit=False)
+            servico.save()
+            messages.success(request, 'Serviço cadastrado com sucesso!')
+            return redirect('lista_servicos')
+        
+    else:
+        form = ServicoForm(request.user.empresa)
+
+    return render(request,'chamados/form_servico.html',{'form': form})
+
+@login_required
+def editar_servico(request, pk):
+
+    servico = get_object_or_404(Servico,pk=pk,setor__empresa=request.user.empresa)
+
+    if request.method == 'POST':
+        form = ServicoForm(request.user.empresa, request.POST, instance=servico)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Serviço atualizado com sucesso!')
+            return redirect('lista_servicos')
+    else:
+        form = ServicoForm(request.user.empresa,instance=servico)
+
+    return render(request, 'chamados/form_servico.html', {'form': form})
+
+
+@login_required
+def excluir_servico(request, pk):
+
+    servico = get_object_or_404(Servico,pk=pk,setor__empresa=request.user.empresa)
+
+    if request.method == 'POST':
+        servico.delete()
+        messages.success(request, 'Serviço excluído com sucesso!')
+        return redirect('lista_servicos')
+
+    return render(request, 'chamados/lista_servicos.html', {'servico': servico})

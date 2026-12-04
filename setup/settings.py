@@ -28,7 +28,7 @@ load_dotenv()
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-bo$g$0kp7u$0-4jbm^thfc$aij4-3)p10*i%-%swu1#p$78%y('
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-bo$g$0kp7u$0-4jbm^thfc$aij4-3)p10*i%-%swu1#p$78%y(')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
@@ -85,6 +85,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'apps.notificacoes.views.notificacoes_nao_lidas',
             ],
         },
     },
@@ -174,11 +175,20 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Sem configuração, os e-mails (convites, avisos) aparecem no terminal do runserver.
+# Para enviar de verdade (ex.: Gmail), defina no .env:
+# EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+# EMAIL_HOST=smtp.gmail.com / EMAIL_PORT=587 / EMAIL_HOST_USER=... / EMAIL_HOST_PASSWORD=...
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Hermes Desk <nao-responda@hermesdesk.com>")
+
+# Validade do link "finalize sua conta" (em segundos): 3 dias
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3
 
 # Para funcionamento do login e logout
 LOGIN_URL = 'login'

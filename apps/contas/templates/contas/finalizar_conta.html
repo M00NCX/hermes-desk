@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalize sua conta — Hermes Desk</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="pagina-login">
+    <div class="login-esquerda">
+        <div class="login-marca">
+            <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
+            <p class="login-produto">Atendimento ágil do <strong>chamado à solução</strong></p>
+        </div>
+        <p class="login-copy">© 2026 Hermes Desk</p>
+    </div>
+
+    <div class="login-direita">
+        <div class="login-caixa">
+            <p class="login-rotulo">{{ usuario.empresa.nome|upper }}</p>
+            <h1>Finalize sua conta</h1>
+            <p class="login-subtitulo">
+                Olá, {{ usuario.nome }}! Defina sua senha para acessar o Hermes Desk
+                com o e-mail <strong>{{ usuario.email }}</strong>.
+            </p>
+
+            <form method="post" class="form-login">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="login-botao">Finalizar conta</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
