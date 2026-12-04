@@ -175,7 +175,7 @@ def enviar_email_novo_chamado(request, chamado):
         message=(
             f"Olá, {chamado.responsavel.nome}!\n\n"
             f"{chamado.solicitante.nome} abriu um chamado para você:\n"
-            f"{chamado.titulo} ({chamado.get_servico_display()} · prioridade {chamado.get_prioridade_display()})\n"
+            f"{chamado.titulo} ({chamado.servico.nome} · prioridade {chamado.get_prioridade_display()})\n"
             f"Prazo: {chamado.prazo:%d/%m/%Y}\n\n"
             f"Acesse: {link}\n"
         ),
