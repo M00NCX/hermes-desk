@@ -73,7 +73,7 @@ class Setor(models.Model):
         verbose_name_plural = "Setores"
 
     def __str__(self):
-        return f"{self.nome} - {self.empresa.nome}"
+        return self.nome
 
 # Modelo para criar usuários personalizados
 class Usuario(AbstractUser):

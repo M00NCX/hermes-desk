@@ -42,14 +42,21 @@ class ChamadoForm(forms.ModelForm):
             .order_by('nome')
         )
 
-        self.usuario = usuario 
+        self.usuario = usuario
+
+        # Sem valor pré-selecionado: o usuário precisa escolher
+        self.fields['tipo'].choices = [('', '---------')] + list(Chamado.Tipo.choices)
+        self.fields['prioridade'].choices = [('', '---------')] + list(Chamado.Prioridade.choices)
+        self.fields['tipo'].initial = ''
+        self.fields['prioridade'].initial = ''
 
         # Setores da empresa do usuário
-        self.fields['setor'].queryset = Setor.objects.filter(empresa=usuario.empresa).order_by('nome')
+        self.fields['setor'].queryset = Setor.objects.filter(empresa=usuario.empresa, ativo=True).order_by('nome')
 
-        # No carregamento inicial, mostra os serviços da empresa.
+        # No carregamento inicial, mostra os serviços dos setores ativos da empresa.
         self.fields['servico'].queryset = Servico.objects.filter(
-            setor__empresa=usuario.empresa
+            setor__empresa=usuario.empresa,
+            setor__ativo=True,
         ).order_by('nome')
 
         if self.is_bound:
@@ -62,7 +69,8 @@ class ChamadoForm(forms.ModelForm):
         if setor_id:
             self.fields['servico'].queryset = Servico.objects.filter(
                 setor_id=setor_id,
-                setor__empresa=usuario.empresa
+                setor__empresa=usuario.empresa,
+                setor__ativo=True,
             ).order_by('nome')
 
     # Dados usados pelo forms para filtrar funcionário e serviço pelo setor
@@ -74,7 +82,7 @@ class ChamadoForm(forms.ModelForm):
                 usuarios.setdefault(usuario.setor_id, []).append([usuario.id,usuario.nome])
 
         servicos = {}
-        setores = Setor.objects.filter(empresa=self.usuario.empresa)
+        setores = Setor.objects.filter(empresa=self.usuario.empresa, ativo=True)
 
         for setor in setores:
             servicos[setor.id] = list(Servico.objects.filter(setor=setor).order_by('nome').values_list('id', 'nome'))
@@ -133,4 +141,6 @@ class ServicoForm(forms.ModelForm):
 
     def __init__(self, empresa, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['setor'].queryset = Setor.objects.filter(empresa=empresa).order_by('nome')
+        self.fields['setor'].queryset = Setor.objects.filter(
+            empresa=empresa, ativo=True
+        ).order_by('nome')

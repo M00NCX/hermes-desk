@@ -7,7 +7,7 @@ from .models import Notificacao
 @login_required
 def lista_notificacoes(request):
     notas = request.user.notificacoes.select_related("chamado").order_by("-data")
-    return render(request, "notificacoes/lista_notificacoes.html", {"notas": notas})
+    return render(request, "notificacoes/lista.html", {"notas": notas})
 
 # Abrir a notificação marca como lida e leva direto ao chamado
 @login_required

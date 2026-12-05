@@ -3,75 +3,49 @@
 {% block titulo %}Chamados{% endblock %}
 
 {% block conteudo %}
-    <div class="mx-auto max-w-4xl">
-        <div class="pagina-topo flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">Atendimento</p>
-                <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">Chamados</h1>
-                <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">Acompanhe as solicitações abertas.</p>
-            </div>
-            <a href="{% url 'criar_chamado' %}" class="botao inline-block rounded-md bg-egeu-900 px-5 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
-                Novo chamado
-            </a>
+    <div class="pagina-topo">
+        <div>
+            <h1>Chamados</h1>
+            <p class="dashboard-subtitulo">Acompanhe as solicitações abertas.</p>
         </div>
+        <a href="{% url 'criar_chamado' %}" class="botao">Novo chamado</a>
+    </div>
 
-        <form method="get" class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-marmore-200 bg-marmore-100 p-4 sm:grid-cols-3">
-            <div>
-                <label for="id_caixa" class="mb-1 block text-sm font-medium text-egeu-900">Caixa</label>
-                <select id="id_caixa" name="caixa" class="w-full rounded-md border border-marmore-200 bg-white px-3 py-2 text-sm">
-                    <option value="">Todas</option>
-                    <option value="recebidos" {% if caixa == "recebidos" %}selected{% endif %}>Recebidos</option>
-                    <option value="enviados" {% if caixa == "enviados" %}selected{% endif %}>Abertos por mim</option>
-                </select>
-            </div>
-            <div>
-                <label for="id_status" class="mb-1 block text-sm font-medium text-egeu-900">Status</label>
-                <select id="id_status" name="status" class="w-full rounded-md border border-marmore-200 bg-white px-3 py-2 text-sm">
-                    <option value="">Todos</option>
-                    {% for valor, nome in status_choices %}
-                        <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>{{ nome }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="flex items-end gap-2">
-                <button type="submit" class="rounded-md bg-egeu-900 px-4 py-2 text-sm font-semibold text-white hover:bg-egeu-800">
-                    Filtrar
-                </button>
-                <a href="{% url 'lista_chamados' %}" class="rounded-md border border-marmore-200 bg-white px-4 py-2 text-sm font-semibold text-egeu-900">
-                    Limpar
-                </a>
-            </div>
-        </form>
-
-        <div class="painel mt-6 divide-y divide-marmore-200 overflow-hidden rounded-lg border border-marmore-200 bg-white shadow-sm">
-            {% for chamado in chamados %}
-                <a href="{% url 'detalhes_chamado' chamado.id %}" class="chamado-item group flex flex-col justify-between gap-3 p-5 transition hover:bg-marmore-100 sm:flex-row sm:items-center">
-                    <div>
-                        <strong class="font-display text-base font-semibold text-egeu-900 transition group-hover:text-ouro-600">
-                            {{ chamado.titulo }}
-                        </strong>
-                        <p class="chamado-meta mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-marmore-500">
-                            <span>{{ chamado.setor.nome }}</span>
-                            <span>·</span>
-                            <span class="rounded px-1.5 py-0.5 font-semibold
-                                {% if chamado.prioridade == 'ALTA' %}bg-red-100 text-red-700
-                                {% elif chamado.prioridade == 'MEDIA' %}bg-amber-100 text-amber-800
-                                {% else %}bg-emerald-100 text-emerald-700{% endif %}">
-                                {{ chamado.get_prioridade_display }}
-                            </span>
-                        </p>
-                    </div>
-
-                    <span class="badge badge-{{ chamado.status|lower }} self-start rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-wider sm:self-center
-                        {% if chamado.status == 'ABERTO' %}border-ouro-500/40 bg-ouro-300/25 text-ouro-600
-                        {% elif chamado.status == 'EM_ANDAMENTO' %}border-egeu-800/30 bg-egeu-900/10 text-egeu-800
-                        {% else %}border-marmore-200 bg-marmore-100 text-marmore-500{% endif %}">
-                        {{ chamado.get_status_display }}
-                    </span>
-                </a>
-            {% empty %}
-                <p class="vazio p-8 text-center text-sm text-marmore-500">Nenhum chamado encontrado.</p>
+    <form method="get" class="filtros">
+        <select name="caixa">
+            <option value="">{% if user.is_empresa %}Todos da empresa{% else %}Todos os meus{% endif %}</option>
+            {% if user.is_funcionario %}
+            <option value="recebidos" {% if caixa == "recebidos" %}selected{% endif %}>Recebidos por mim</option>
+            {% endif %}
+            <option value="enviados" {% if caixa == "enviados" %}selected{% endif %}>Abertos por mim</option>
+        </select>
+        <select name="status">
+            <option value="">Todos os status</option>
+            {% for valor, nome in status_choices %}
+            <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>{{ nome }}</option>
             {% endfor %}
-        </div>
+        </select>
+        <button type="submit">Filtrar</button>
+    </form>
+
+    <div class="painel">
+        {% for chamado in chamados %}
+            <a href="{% url 'detalhes_chamado' chamado.id %}" class="chamado-item">
+                <div>
+                    <strong>#{{ chamado.id }} · {{ chamado.titulo }}</strong>
+                    <p class="chamado-meta">
+                        {{ chamado.setor.nome }} · {{ chamado.servico.nome }} ·
+                        De {{ chamado.solicitante.nome }} para {{ chamado.responsavel.nome|default:"-" }}
+                    </p>
+                    <p class="chamado-meta">
+                        Prioridade {{ chamado.get_prioridade_display }} ·
+                        Prazo <span class="{% if chamado.prazo < hoje and not chamado.encerrado %}atrasado{% endif %}">{{ chamado.prazo|date:"d/m/Y" }}</span>
+                    </p>
+                </div>
+                <span class="badge badge-{{ chamado.status|lower }}">{{ chamado.get_status_display }}</span>
+            </a>
+        {% empty %}
+            <p class="vazio">Nenhum chamado encontrado.</p>
+        {% endfor %}
     </div>
 {% endblock %}

@@ -8,6 +8,7 @@ from .models import Anexo, Chamado, Historico, chamados_do_usuario, Servico
 from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm, ServicoForm
 from apps.notificacoes.models import Notificacao
 from django.contrib import messages
+from django.db.models import ProtectedError
 import logging
 import os
 
@@ -219,6 +220,9 @@ def criar_servico(request):
 @login_required
 def editar_servico(request, pk):
 
+    if not request.user.is_empresa:
+        return redirect('inicio')
+
     servico = get_object_or_404(Servico,pk=pk,setor__empresa=request.user.empresa)
 
     if request.method == 'POST':
@@ -234,14 +238,38 @@ def editar_servico(request, pk):
     return render(request, 'chamados/form_servico.html', {'form': form})
 
 
+# teste para não excluir serviço se houver chamados vinculados a ele (o que o trecho acima deixava fazer)
+# @login_required
+# def excluir_servico(request, pk):
+
+#     if not request.user.is_empresa:
+#         return redirect('inicio')
+
+#     servico = get_object_or_404(Servico,pk=pk,setor__empresa=request.user.empresa)
+
+#     if request.method == 'POST':
+#         servico.delete()
+#         messages.success(request, 'Serviço excluído com sucesso!')
+#         return redirect('lista_servicos')
+
+#     return render(request, 'chamados/lista_servicos.html', {'servico': servico})
+
 @login_required
 def excluir_servico(request, pk):
+    if not request.user.is_empresa:
+        return redirect('inicio')
 
-    servico = get_object_or_404(Servico,pk=pk,setor__empresa=request.user.empresa)
+    servico = get_object_or_404(Servico, pk=pk, setor__empresa=request.user.empresa)
 
     if request.method == 'POST':
-        servico.delete()
-        messages.success(request, 'Serviço excluído com sucesso!')
+        try:
+            servico.delete()
+            messages.success(request, 'Serviço excluído com sucesso!')
+        except ProtectedError:
+            messages.error(
+                request,
+                'Não é possível excluir este serviço porque existem chamados vinculados a ele.'
+            )
         return redirect('lista_servicos')
 
-    return render(request, 'chamados/lista_servicos.html', {'servico': servico})
+    return redirect('lista_servicos')

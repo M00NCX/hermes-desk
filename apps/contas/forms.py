@@ -17,9 +17,12 @@ class FuncionarioForm(forms.ModelForm):
         model = Usuario
         fields = ['nome', 'email', 'setor', 'telefone']
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, empresa, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['setor'].required = True
+        self.fields['setor'].queryset = Setor.objects.filter(
+            empresa=empresa, ativo=True
+        ).order_by('nome')
         # Depois de criada a conta, o e-mail (login) não muda
         if self.instance.pk:
             self.fields['email'].disabled = True

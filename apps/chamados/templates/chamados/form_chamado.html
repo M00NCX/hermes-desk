@@ -3,26 +3,67 @@
 {% block titulo %}Novo chamado{% endblock %}
 
 {% block conteudo %}
-<div class="mx-auto max-w-2xl">
-        <div class="pagina-topo flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">Atendimento</p>
-                <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">Novo chamado</h1>
-                <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">Preencha os dados para abrir uma solicitação.</p>
-            </div>
-            <a href="{% url 'lista_chamados' %}" class="botao-secundario inline-block rounded-md border border-marmore-200 bg-marmore-100 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-egeu-900 transition hover:border-ouro-500 hover:bg-white">
-                Voltar
-            </a>
+    <div class="pagina-topo">
+        <div>
+            <h1>Novo chamado</h1>
+            <p class="dashboard-subtitulo">Escolha para quem vai o chamado e depois descreva o que precisa.</p>
+        </div>
+        <a href="{% url 'lista_chamados' %}" class="botao-secundario">Voltar</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="painel painel-form">
+            <h2><span class="etapa">1</span> Destino</h2>
+            {{ form.setor.as_field_group }}
+            {{ form.responsavel.as_field_group }}
+            {{ form.servico.as_field_group }}
         </div>
 
-        <div class="painel painel-form mt-6 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm">
-            <form method="post" enctype="multipart/form-data" class="[&_p]:mb-4 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-marmore-200 [&_input]:bg-marmore-100 [&_input]:px-3.5 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-egeu-900 [&_input:focus]:border-ouro-500 [&_input:focus]:bg-white [&_input:focus]:outline-none [&_input:focus]:ring-2 [&_input:focus]:ring-ouro-500/20 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:border-marmore-200 [&_select]:bg-marmore-100 [&_select]:px-3.5 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select:focus]:border-ouro-500 [&_select:focus]:bg-white [&_select:focus]:outline-none [&_select:focus]:ring-2 [&_select:focus]:ring-ouro-500/20 [&_textarea]:min-h-[120px] [&_textarea]:w-full [&_textarea]:rounded-md [&_textarea]:border [&_textarea]:border-marmore-200 [&_textarea]:bg-marmore-100 [&_textarea]:px-3.5 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:text-egeu-900 [&_textarea:focus]:border-ouro-500 [&_textarea:focus]:bg-white [&_textarea:focus]:outline-none [&_textarea:focus]:ring-2 [&_textarea:focus]:ring-ouro-500/20 [&_.errorlist]:mb-2 [&_.errorlist]:text-xs [&_.errorlist]:text-red-600">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="mt-2 w-full rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
-                    Abrir chamado
-                </button>
-            </form>
+        <div class="painel painel-form">
+            <h2><span class="etapa">2</span> Detalhes</h2>
+            {{ form.titulo.as_field_group }}
+            {{ form.tipo.as_field_group }}
+            {{ form.prioridade.as_field_group }}
+            {{ form.descricao.as_field_group }}
+            {{ form.anexos.as_field_group }}
+            {{ form.prazo.as_field_group }}
+            <button type="submit">Abrir chamado</button>
         </div>
-    </div>
+    </form>
+
+    {{ dados_destino|json_script:"dados-destino" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Ao escolher o setor, mostra só os funcionários e os serviços daquele setor
+    const dados = JSON.parse(document.getElementById("dados-destino").textContent);
+    const campoSetor = document.getElementById("id_setor");
+    const campoFuncionario = document.getElementById("id_responsavel");
+    const campoServico = document.getElementById("id_servico");
+
+    function preencher(select, opcoes, textoVazio) {
+        const valorAtual = select.value;
+        select.innerHTML = "";
+        select.add(new Option(textoVazio, ""));
+        opcoes.forEach(([valor, texto]) => select.add(new Option(texto, valor)));
+        select.value = valorAtual;
+        select.disabled = opcoes.length === 0;
+    }
+
+    function atualizarDestino() {
+        const setor = campoSetor.value;
+        const funcionarios = dados.usuarios[setor] || [];
+        preencher(campoFuncionario, funcionarios,
+            !setor ? "Escolha o setor primeiro" :
+            funcionarios.length ? "Escolha o funcionário" : "Nenhum funcionário neste setor");
+        preencher(campoServico, setor ? (dados.servicos[setor] || []) : [],
+            setor ? "Escolha o serviço" : "Escolha o setor primeiro");
+    }
+
+    campoSetor.addEventListener("change", atualizarDestino);
+    atualizarDestino();
+</script>
 {% endblock %}

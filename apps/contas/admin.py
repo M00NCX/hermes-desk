@@ -1,6 +1,5 @@
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin
-from django import forms
 from .models import Empresa, Usuario, Setor
 from .emails import enviar_convite
 
@@ -23,23 +22,13 @@ def enviar_acesso_empresa(request, empresa):
 
 
 class EmpresaAdmin(admin.ModelAdmin):
-    class EmpresaAdminForm(forms.ModelForm):
-        class Meta:
-            model = Empresa
-            fields = "__all__"
-            widgets = {
-                "cnpj": forms.TextInput(attrs={"placeholder": "00.000.000/0000-00"}),
-                "telefone": forms.TextInput(attrs={"placeholder": "(00) 00000-0000"}),
-            }
-
-        class Media:
-            js = ("admin/js/empresa_masks.js",)
-
-    form = EmpresaAdminForm
     list_display = ("nome", "cnpj", "email", "telefone", "ativa", "data_cadastro")
     list_filter = ("ativa",)
     search_fields = ("nome", "cnpj", "email")
     actions = ["reenviar_acesso"]
+
+    class Media:
+        js = ("js/admin_masks.js",)
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

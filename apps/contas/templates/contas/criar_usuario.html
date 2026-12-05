@@ -1,22 +1,16 @@
 {% extends "base.html" %}
 
-{% block titulo %} Cadastro de novo usuário {% endblock %}
+{% block titulo %}Cadastro de novo usuário{% endblock %}
 
 {% block conteudo %}
-    <div class="mx-auto max-w-lg">
-        <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">Administração</p>
-        <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">Novo usuário</h1>
-    <form method="POST" class="mt-6 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm [&_p]:mb-4 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-marmore-200 [&_input]:bg-marmore-100 [&_input]:px-3.5 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-egeu-900 [&_input:focus]:border-ouro-500 [&_input:focus]:bg-white [&_input:focus]:outline-none [&_input:focus]:ring-2 [&_input:focus]:ring-ouro-500/20 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:border-marmore-200 [&_select]:bg-marmore-100 [&_select]:px-3.5 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select:focus]:border-ouro-500 [&_select:focus]:bg-white [&_select:focus]:outline-none [&_select:focus]:ring-2 [&_select:focus]:ring-ouro-500/20 [&_.errorlist]:mb-2 [&_.errorlist]:text-xs [&_.errorlist]:text-red-600">
+    <h1>Novo usuário</h1>
+    <form method="post" class="painel painel-form">
         {% csrf_token %}
         {{ form.as_p }}
         <p>
             <label for="id_password">Senha:</label>
             <input type="password" name="password" id="id_password" required>
         </p>
-
-        <button type="submit" class="mt-2 w-full rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
-            Cadastrar
-        </button>
+        <button type="submit">Cadastrar</button>
     </form>
-    </div>
 {% endblock %}

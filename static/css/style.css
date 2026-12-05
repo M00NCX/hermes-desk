@@ -604,6 +604,20 @@ button:hover,
   color: #991b1b;
 }
 
+/* Linha de status, prioridade e botões do ciclo no topo do chamado */
+.linha-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.linha-status form {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 0 8px;
+}
+
 /* Contador de notificações no menu */
 .menu-contador {
   background: var(--azul);

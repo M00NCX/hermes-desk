@@ -9,6 +9,7 @@ from .models import Usuario, Setor
 from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarContaForm, SetorForm
 from .emails import enviar_convite
 from apps.chamados.models import chamados_do_usuario
+from django.db.models import ProtectedError
 
 # Create your views here.
 
@@ -85,7 +86,7 @@ def lista_funcionarios(request):
 def criar_funcionario(request):
     checar_empresa(request.user)
     if request.method == "POST":
-        form = FuncionarioForm(request.POST)
+        form = FuncionarioForm(request.user.empresa, request.POST)
         if form.is_valid():
             funcionario = form.save(commit=False)
             funcionario.tipo = Usuario.Tipo.FUNCIONARIO
@@ -96,7 +97,7 @@ def criar_funcionario(request):
             messages.success(request, f"Funcionário cadastrado. Convite enviado para {funcionario.email}.")
             return redirect("lista_funcionarios")
     else:
-        form = FuncionarioForm()
+        form = FuncionarioForm(request.user.empresa)
     return render(request, "contas/form_funcionario.html", {"form": form, "titulo": "Novo funcionário"})
 
 @login_required
@@ -106,13 +107,13 @@ def editar_funcionario(request, usuario_id):
         Usuario, id=usuario_id, empresa=request.user.empresa, tipo=Usuario.Tipo.FUNCIONARIO
     )
     if request.method == "POST":
-        form = EditarFuncionarioForm(request.POST, instance=funcionario)
+        form = EditarFuncionarioForm(request.user.empresa, request.POST, instance=funcionario)
         if form.is_valid():
             form.save()
             messages.success(request, "Funcionário atualizado.")
             return redirect("lista_funcionarios")
     else:
-        form = EditarFuncionarioForm(instance=funcionario)
+        form = EditarFuncionarioForm(request.user.empresa, instance=funcionario)
     return render(request, "contas/form_funcionario.html", {"form": form, "titulo": f"Editar {funcionario.nome}"})
 
 @login_required
@@ -161,6 +162,9 @@ def criar_setor(request):
 @login_required
 def editar_setor(request, pk):
 
+    if not request.user.is_empresa:
+        return redirect('inicio')
+
     setor = get_object_or_404(Setor,pk=pk,empresa=request.user.empresa)
     if request.method == 'POST':
         form = SetorForm(request.POST, instance=setor)
@@ -175,14 +179,39 @@ def editar_setor(request, pk):
     return render(request, 'contas/form_setores.html', {'form': form})
 
 
+# @login_required
+# def excluir_setor(request, pk):
+
+#     if not request.user.is_empresa:
+#         return redirect('inicio')
+        
+#     setor = get_object_or_404(Setor,pk=pk,empresa=request.user.empresa)
+
+#     if request.method == 'POST':
+#         setor.delete()
+#         messages.success(request, 'Setor excluído com sucesso!')
+#         return redirect('lista_setores')
+
+#     return render(request, 'contas/lista_setores', {'setor': setor})
+
+
+# teste para não excluir setor se houver funcionários ou chamados vinculados a ele (o que o trecho acima deixava fazer)
 @login_required
 def excluir_setor(request, pk):
 
-    setor = get_object_or_404(Setor,pk=pk,empresa=request.user.empresa)
+    if not request.user.is_empresa:
+        return redirect('inicio')
+
+    setor = get_object_or_404(Setor, pk=pk, empresa=request.user.empresa)
 
     if request.method == 'POST':
-        setor.delete()
-        messages.success(request, 'Setor excluído com sucesso!')
+        try:
+            setor.delete()
+            messages.success(request, 'Setor excluído com sucesso!')
+        except ProtectedError:
+            messages.error(
+                request,
+                'Não é possível excluir este setor porque existem funcionários ou chamados vinculados a ele.'
+            )
         return redirect('lista_setores')
-
-    return render(request, 'contas/lista_setores', {'setor': setor})
+    return redirect('lista_setores')

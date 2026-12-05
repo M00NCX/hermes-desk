@@ -43,8 +43,8 @@ class Chamado(models.Model):
     servico = models.ForeignKey(Servico, on_delete=models.PROTECT, related_name="chamados", verbose_name="tipo de serviço")
 
     titulo = models.CharField("título", max_length=100)
-    tipo = models.CharField(max_length=20, choices=Tipo.choices, default=Tipo.SOLICITACAO)
-    prioridade = models.CharField(max_length=20, choices=Prioridade.choices, default=Prioridade.MEDIA)
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    prioridade = models.CharField(max_length=20, choices=Prioridade.choices)
     descricao = models.TextField("detalhes")
     prazo = models.DateField()
 
