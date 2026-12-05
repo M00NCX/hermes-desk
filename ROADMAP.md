@@ -44,7 +44,6 @@ Só o funcionário que recebeu o chamado altera o status. Solicitante e funcion�
 - [ ] Configurar SMTP de verdade no Render (variáveis `EMAIL_*` no `settings.py`)
 - [ ] "Esqueci minha senha" (dá para reaproveitar o mesmo link de finalizar conta)
 - [ ] Edição do próprio perfil (nome, telefone, senha)
-- [ ] Paginação na lista de chamados
 - [ ] Validar tamanho máximo e extensões de anexos
 - [ ] Páginas 403/404 personalizadas
 - [ ] README com instruções para rodar o projeto

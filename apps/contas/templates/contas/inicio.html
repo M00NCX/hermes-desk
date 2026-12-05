@@ -4,63 +4,90 @@
 {% block titulo %}Início{% endblock %}
 
 {% block conteudo %}
-    <h1>Olá, {{ user.nome }}</h1>
-    <p class="dashboard-subtitulo">Bem-vindo ao painel do Hermes Desk.</p>
+<div class="pagina-topo">
+    <div>
+        <h1>Olá, {{ user.nome }}</h1>
+        <p class="dashboard-subtitulo">
+            {% if user.empresa %}
+                {{ user.empresa.nome }}{% if user.setor %} · {{ user.setor.nome }}{% endif %}
+            {% else %}
+                Bem-vindo ao painel do Hermes Desk.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'criar_chamado' %}" class="botao">Novo chamado</a>
+</div>
 
+<section class="inicio-secao">
+    <h2 class="inicio-titulo">Resumo dos chamados</h2>
     <div class="cards">
-        <a href="{% url 'lista_chamados' %}?status=ABERTO" class="card">
-            <h2>{{ resumo.abertos|intcomma }}</h2>
-            <p>Chamados abertos</p>
+        <a href="{% url 'lista_chamados' %}?status=ABERTO" class="card card-metrica">
+            <span class="badge badge-aberto">Abertos</span>
+            <p class="card-numero">{{ resumo.abertos|intcomma }}</p>
+            <p class="card-legenda">Aceitos, aguardando atendimento</p>
         </a>
-        <a href="{% url 'lista_chamados' %}?status=EM_ANDAMENTO" class="card">
-            <h2>{{ resumo.em_andamento|intcomma }}</h2>
-            <p>Em andamento</p>
+        <a href="{% url 'lista_chamados' %}?status=EM_ANDAMENTO" class="card card-metrica">
+            <span class="badge badge-em_andamento">Em andamento</span>
+            <p class="card-numero">{{ resumo.em_andamento|intcomma }}</p>
+            <p class="card-legenda">Em atendimento agora</p>
         </a>
-        <a href="{% url 'lista_chamados' %}?status=FECHADO" class="card">
-            <h2>{{ resumo.fechados|intcomma }}</h2>
-            <p>Concluídos</p>
+        <a href="{% url 'lista_chamados' %}?status=FECHADO" class="card card-metrica">
+            <span class="badge badge-fechado">Concluídos</span>
+            <p class="card-numero">{{ resumo.fechados|intcomma }}</p>
+            <p class="card-legenda">Finalizados</p>
         </a>
         {% if user.is_funcionario %}
-        <a href="{% url 'lista_chamados' %}?caixa=recebidos" class="card">
-            <h2>{{ resumo.recebidos|intcomma }}</h2>
-            <p>Recebidos por mim (pendentes)</p>
+        <a href="{% url 'lista_chamados' %}?caixa=recebidos" class="card card-metrica">
+            <span class="badge">Recebidos</span>
+            <p class="card-numero">{{ resumo.recebidos|intcomma }}</p>
+            <p class="card-legenda">Pendentes com você</p>
         </a>
         {% endif %}
     </div>
+</section>
 
+<section class="inicio-secao">
+    <h2 class="inicio-titulo">Atalhos</h2>
     <div class="cards">
-        <a href="{% url 'criar_chamado' %}" class="card">
-            <h2>Novo chamado</h2>
-            <p>Abrir uma nova solicitação</p>
+        <a href="{% url 'lista_chamados' %}" class="card card-atalho">
+            <strong>Chamados</strong>
+            <p>Ver e filtrar solicitações</p>
         </a>
-
-        <a href="{% url 'lista_notificacoes' %}" class="card">
-            <h2>Notificações</h2>
-            <p>Ver avisos e atualizações</p>
+        <a href="{% url 'lista_notificacoes' %}" class="card card-atalho">
+            <strong>Notificações</strong>
+            <p>
+                {% if notificacoes_nao_lidas %}
+                    {{ notificacoes_nao_lidas }} não lida{{ notificacoes_nao_lidas|pluralize }}
+                {% else %}
+                    Sem avisos novos
+                {% endif %}
+            </p>
         </a>
-
         {% if user.is_empresa %}
-        <a href="{% url 'lista_funcionarios' %}" class="card">
-            <h2>Funcionários</h2>
+        <a href="{% url 'lista_funcionarios' %}" class="card card-atalho">
+            <strong>Funcionários</strong>
             <p>Cadastrar e gerenciar a equipe</p>
         </a>
-        <a href="{% url 'lista_setores' %}" class="card">
-            <h2>Setores</h2>
+        <a href="{% url 'lista_setores' %}" class="card card-atalho">
+            <strong>Setores</strong>
             <p>Organizar os setores da empresa</p>
         </a>
-        <a href="{% url 'lista_servicos' %}" class="card">
-            <h2>Serviços</h2>
+        <a href="{% url 'lista_servicos' %}" class="card card-atalho">
+            <strong>Serviços</strong>
             <p>Definir serviços por setor</p>
         </a>
         {% endif %}
     </div>
+</section>
 
+<section class="inicio-secao">
+    <h2 class="inicio-titulo">Sua conta</h2>
     <div class="painel-info">
-        <h2>Sua conta</h2>
         <p><strong>Nome:</strong> {{ user.nome }}</p>
         <p><strong>Tipo:</strong> {{ user.get_tipo_display }}</p>
         {% if user.setor %}<p><strong>Setor:</strong> {{ user.setor.nome }}</p>{% endif %}
         <p><strong>Empresa:</strong> {{ user.empresa|default:"-" }}</p>
         <p><strong>E-mail:</strong> {{ user.email }}</p>
     </div>
+</section>
 {% endblock %}

@@ -144,11 +144,24 @@ a:hover {
   margin: 0 0 28px;
 }
 
+.pagina-topo .dashboard-subtitulo {
+  margin-bottom: 0;
+}
+
+.inicio-secao {
+  margin-bottom: 28px;
+}
+
+.inicio-titulo {
+  font-size: 16px;
+  margin: 0 0 12px;
+  color: var(--azul-escuro);
+}
+
 .cards {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 28px;
 }
 
 .card {
@@ -179,11 +192,42 @@ a:hover {
   color: #6b7280;
 }
 
+.card-metrica {
+  min-height: 128px;
+}
+
+.card-metrica .badge {
+  margin-bottom: 12px;
+}
+
+.card-numero {
+  margin: 0 0 6px !important;
+  font-size: 32px !important;
+  font-weight: bold;
+  line-height: 1.1;
+  color: var(--azul-escuro) !important;
+}
+
+.card-legenda {
+  font-size: 13px !important;
+}
+
+.card-atalho strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--azul);
+  font-size: 16px;
+}
+
+.card-atalho:hover strong {
+  color: var(--azul-escuro);
+}
+
 .painel-info {
   background: var(--branco);
   border: 1px solid var(--azul-medio);
   border-radius: 8px;
-  padding: 20px;
+  padding: 20px 24px;
   max-width: 480px;
 }
 
@@ -193,7 +237,28 @@ a:hover {
 }
 
 .painel-info p {
-  margin: 6px 0;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--azul-medio);
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.painel-info p:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.painel-info p:first-child {
+  padding-top: 0;
+}
+
+.painel-info strong {
+  display: inline-block;
+  min-width: 88px;
+  color: #6b7280;
+  font-weight: normal;
 }
 
 @media (max-width: 800px) {
