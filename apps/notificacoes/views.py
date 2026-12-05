@@ -1,13 +1,18 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Notificacao
-
+from django.core.paginator import Paginator
 # Create your views here.
 
 @login_required
 def lista_notificacoes(request):
     notas = request.user.notificacoes.select_related("chamado").order_by("-data")
-    return render(request, "notificacoes/lista.html", {"notas": notas})
+    
+    paginator = Paginator(notas, 5)
+    pagina = request.GET.get("page")
+    notas_pagina = paginator.get_page(pagina)
+
+    return render(request, "notificacoes/lista.html", {"notas": notas_pagina})
 
 # Abrir a notificação marca como lida e leva direto ao chamado
 @login_required

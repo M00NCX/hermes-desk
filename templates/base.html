@@ -1,12 +1,14 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}Hermes Desk{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
     <div class="{% if user.is_authenticated %}dashboard{% endif %}">
         {% if user.is_authenticated %}
@@ -21,8 +23,7 @@
             <nav class="menu-links">
                 <a href="{% url 'inicio' %}">Início</a>
                 <a href="{% url 'lista_chamados' %}">Chamados</a>
-                <a href="{% url 'lista_notificacoes' %}">
-                    Notificações
+                <a href="{% url 'lista_notificacoes' %}"> Notificações
                     {% if notificacoes_nao_lidas %}<span class="menu-contador">{{ notificacoes_nao_lidas }}</span>{% endif %}
                 </a>
                 {% if user.is_empresa %}
@@ -51,11 +52,12 @@
 
         <main class="{% if user.is_authenticated %}area-principal{% else %}conteudo{% endif %}">
             {% for message in messages %}
-                <p class="alerta alerta-{{ message.tags }}">{{ message }}</p>
+            <p class="alerta alerta-{{ message.tags }}">{{ message }}</p>
             {% endfor %}
             {% block conteudo %}{% endblock %}
         </main>
     </div>
     {% block scripts %}{% endblock %}
 </body>
+
 </html>
