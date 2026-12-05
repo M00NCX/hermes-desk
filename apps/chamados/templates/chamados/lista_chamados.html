@@ -49,4 +49,25 @@
             <p class="vazio">Nenhum chamado encontrado.</p>
         {% endfor %}
     </div>
+
+    {% if chamados.paginator.num_pages > 1 %}
+    <div class="filtros">
+        {% if chamados.has_previous %}
+            <a class="botao-secundario"
+               href="?page={{ chamados.previous_page_number }}&caixa={{ caixa }}&status={{ status }}">
+                Anterior
+            </a>
+        {% endif %}
+
+        <span>Página {{ chamados.number }} de {{ chamados.paginator.num_pages }}</span>
+
+        {% if chamados.has_next %}
+            <a class="botao-secundario"
+               href="?page={{ chamados.next_page_number }}&caixa={{ caixa }}&status={{ status }}">
+                Próxima
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
 {% endblock %}

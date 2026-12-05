@@ -9,6 +9,7 @@ from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm, Serv
 from apps.notificacoes.models import Notificacao
 from django.contrib import messages
 from django.db.models import ProtectedError
+from django.core.paginator import Paginator
 import logging
 import os
 
@@ -31,8 +32,13 @@ def lista_chamados(request):
     if status:
         chamados = chamados.filter(status=status)
 
+    # adição da paginação (deixei 5 por página, depois ajustar)
+    paginator = Paginator(chamados, 5)
+    pagina = request.GET.get("page")
+    chamados_pagina = paginator.get_page(pagina)
+
     return render(request, 'chamados/lista_chamados.html', {
-        'chamados': chamados,
+        'chamados': chamados_pagina,
         'caixa': caixa,
         'status': status,
         'status_choices': Chamado.Status.choices,
