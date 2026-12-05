@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block titulo %}{{ chamado.titulo }}{% endblock %}
 
@@ -29,8 +30,8 @@
     <div class="info-grid">
         <p><strong>Tipo:</strong> {{ chamado.get_tipo_display }}</p>
         <p><strong>Prioridade:</strong> {{ chamado.get_prioridade_display }}</p>
-        <p><strong>Prazo:</strong> {{ chamado.prazo|date:"d/m/Y" }}</p>
-        <p><strong>Aberto em:</strong> {{ chamado.data_abertura|date:"d/m/Y H:i" }}</p>
+        <p><strong>Prazo:</strong> {{ chamado.prazo|naturalday }}</p>
+        <p><strong>Aberto em:</strong> {{ chamado.data_abertura|naturaltime }}</p>
     </div>
     <p class="descricao">{{ chamado.descricao }}</p>
 </div>
@@ -51,7 +52,7 @@
     {% for mensagem in mensagens %}
     <div class="lista-item">
         <strong>{{ mensagem.autor.nome }}</strong>
-        <span class="chamado-meta"> · {{ mensagem.data_horario|date:"d/m/Y H:i" }}</span>
+        <span class="chamado-meta"> · {{ mensagem.data_horario|naturaltime }}</span>
         <p class="descricao">{{ mensagem.mensagem }}</p>
     </div>
     {% empty %}
@@ -72,7 +73,7 @@
     {% for anexo in anexos %}
     <div class="lista-item">
         <a href="{% url 'baixar_anexo' anexo.id %}">{{ anexo.nome_arquivo }}</a>
-        <span class="chamado-meta"> · {{ anexo.enviado_por.nome }} · {{ anexo.data_envio|date:"d/m/Y H:i" }}</span>
+        <span class="chamado-meta"> · {{ anexo.enviado_por.nome }} · {{ anexo.data_envio|naturaltime }}</span>
     </div>
     {% empty %}
     <p class="vazio">Nenhum anexo.</p>
@@ -92,7 +93,7 @@
     {% for item in historico %}
     <div class="lista-item">
         <strong>{{ item.usuario.nome }}</strong>
-        <span class="chamado-meta"> · {{ item.data|date:"d/m/Y H:i" }}</span>
+        <span class="chamado-meta"> · {{ item.data|naturaltime }}</span>
         <p>{{ item.descricao }}</p>
     </div>
     {% empty %}

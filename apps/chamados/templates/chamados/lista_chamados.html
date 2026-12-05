@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block titulo %}Chamados{% endblock %}
 
@@ -39,7 +40,7 @@
                     </p>
                     <p class="chamado-meta">
                         Prioridade {{ chamado.get_prioridade_display }} ·
-                        Prazo <span class="{% if chamado.prazo < hoje and not chamado.encerrado %}atrasado{% endif %}">{{ chamado.prazo|date:"d/m/Y" }}</span>
+                        Prazo <span class="{% if chamado.prazo < hoje and not chamado.encerrado %}atrasado{% endif %}">{{ chamado.prazo|naturalday }}</span>
                     </p>
                 </div>
                 <span class="badge badge-{{ chamado.status|lower }}">{{ chamado.get_status_display }}</span>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block titulo %}Notificações{% endblock %}
 
@@ -21,7 +22,7 @@
             <a href="{% url 'abrir_notificacao' nota.id %}" class="chamado-item{% if not nota.lida %} nao-lida{% endif %}">
                 <div>
                     <strong>{{ nota.mensagem }}</strong>
-                    <p class="chamado-meta">Chamado #{{ nota.chamado_id }} · {{ nota.data|date:"d/m/Y H:i" }}</p>
+                    <p class="chamado-meta">Chamado #{{ nota.chamado_id }} · {{ nota.data|naturaltime }}</p>
                 </div>
                 {% if not nota.lida %}<span class="badge badge-aberto">Nova</span>{% endif %}
             </a>

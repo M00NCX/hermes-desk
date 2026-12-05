@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block titulo %}Início{% endblock %}
 
@@ -8,20 +9,20 @@
 
     <div class="cards">
         <a href="{% url 'lista_chamados' %}?status=ABERTO" class="card">
-            <h2>{{ resumo.abertos }}</h2>
+            <h2>{{ resumo.abertos|intcomma }}</h2>
             <p>Chamados abertos</p>
         </a>
         <a href="{% url 'lista_chamados' %}?status=EM_ANDAMENTO" class="card">
-            <h2>{{ resumo.em_andamento }}</h2>
+            <h2>{{ resumo.em_andamento|intcomma }}</h2>
             <p>Em andamento</p>
         </a>
         <a href="{% url 'lista_chamados' %}?status=FECHADO" class="card">
-            <h2>{{ resumo.fechados }}</h2>
+            <h2>{{ resumo.fechados|intcomma }}</h2>
             <p>Concluídos</p>
         </a>
         {% if user.is_funcionario %}
         <a href="{% url 'lista_chamados' %}?caixa=recebidos" class="card">
-            <h2>{{ resumo.recebidos }}</h2>
+            <h2>{{ resumo.recebidos|intcomma }}</h2>
             <p>Recebidos por mim (pendentes)</p>
         </a>
         {% endif %}
