@@ -28,6 +28,7 @@ class Chamado(models.Model):
         OUTRO = "OUTRO", "Outro"
 
     class Status(models.TextChoices):
+        NOVO = "NOVO", "Novo"
         ABERTO = "ABERTO", "Aberto"
         EM_ANDAMENTO = "EM_ANDAMENTO", "Em andamento"
         FECHADO = "FECHADO", "Concluído"
@@ -48,7 +49,7 @@ class Chamado(models.Model):
     descricao = models.TextField("detalhes")
     prazo = models.DateField()
 
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.ABERTO)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NOVO)
     empresa = models.ForeignKey(Empresa, on_delete=models.PROTECT, related_name="chamados")
     solicitante = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="solicitacoes")
     data_abertura = models.DateTimeField(auto_now_add=True)

@@ -54,10 +54,10 @@ def criar_chamado(request):
             chamado.save()
             for arquivo in form.cleaned_data['anexos']:
                 Anexo.objects.create(chamado=chamado, arquivo=arquivo, enviado_por=request.user)
-            registrar(chamado, request.user, "Chamado aberto")
+            registrar(chamado, request.user, "Chamado enviado (aguardando aceitação)")
             avisar(chamado, f"Você recebeu um novo chamado: {chamado.titulo}", [chamado.responsavel])
             enviar_email_novo_chamado(request, chamado)
-            messages.success(request, f"Chamado #{chamado.id} aberto.")
+            messages.success(request, f"Chamado #{chamado.id} enviado. Aguardando aceite.")
             return redirect('detalhes_chamado', chamado_id=chamado.id)
         messages.error(request, "Verifique os campos do formulário.")
     else:
@@ -67,12 +67,40 @@ def criar_chamado(request):
         'dados_destino': form.dados_destino(),
     })
 
+
+# Adicionei uma função para aceitar o chamado, evitando que ele já seja criado como novo e já aberto
+@login_required
+def aceitar_chamado(request, chamado_id):
+    chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
+
+    # só o responsável e só se ainda estiver Novo
+    if request.user != chamado.responsavel or request.method != "POST":
+        return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+    if chamado.status != Chamado.Status.NOVO:
+        messages.error(request, "Este chamado já foi aceito.")
+        return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+    chamado.status = Chamado.Status.ABERTO
+    chamado.save()
+
+    registrar(chamado, request.user, "Chamado aceito")
+    avisar(
+        chamado,
+        f"O chamado \"{chamado.titulo}\" foi aceito.",
+        [chamado.solicitante],
+    )
+    messages.success(request, "Chamado aceito.")
+    return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+
 @login_required
 def detalhes_chamado(request, chamado_id):
     chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
     return render(request, 'chamados/detalhes_chamado.html', {
         'chamado': chamado,
-        'pode_atualizar': request.user == chamado.responsavel,
+        'pode_aceitar': (request.user == chamado.responsavel and chamado.status == Chamado.Status.NOVO),
+        'pode_atualizar': ( request.user == chamado.responsavel and chamado.status != Chamado.Status.NOVO),
         "form_status": StatusChamadoForm(instance=chamado),
         "historico": chamado.historico_set.select_related("usuario"),
         "mensagens": chamado.mensagem_set.select_related("autor"),

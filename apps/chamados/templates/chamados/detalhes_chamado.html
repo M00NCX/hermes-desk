@@ -15,6 +15,17 @@
     <a href="{% url 'lista_chamados' %}" class="botao-secundario">Voltar</a>
 </div>
 
+{% if pode_aceitar %}
+<div class="painel">
+    <h2>Novo chamado</h2>
+    <p>Este chamado chegou para você. Aceite para começar o atendimento.</p>
+    <form method="post" action="{% url 'aceitar_chamado' chamado.id %}">
+        {% csrf_token %}
+        <button type="submit" class="botao">Aceitar chamado</button>
+    </form>
+</div>
+{% endif %}
+
 <div class="painel">
     <h2>Destino</h2>
     <div class="info-grid">

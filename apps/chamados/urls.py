@@ -13,4 +13,5 @@ urlpatterns = [
     path('servicos/novo/', views.criar_servico, name='criar_servico'),
     path('servicos/<int:pk>/editar/', views.editar_servico, name='editar_servico'),
     path('servicos/<int:pk>/excluir/', views.excluir_servico, name='excluir_servico'),
+    path('<int:chamado_id>/aceitar/', views.aceitar_chamado, name='aceitar_chamado'),
 ]
