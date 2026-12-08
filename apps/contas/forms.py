@@ -59,6 +59,13 @@ class SetorForm(forms.ModelForm):
         fields = ['nome']
 
 class PerfilForm(forms.ModelForm):
+    
+    telefone = forms.CharField(
+        label="Telefone",
+        max_length=15,
+        required=False,
+        validators=[telefone_validator],
+    )
     class Meta:
         model = Usuario
         fields = ['nome', 'telefone']

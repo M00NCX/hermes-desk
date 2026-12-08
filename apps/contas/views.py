@@ -301,6 +301,9 @@ def excluir_setor(request, pk):
 @never_cache
 @login_required
 def perfil_usuario(request):
+
+    editando =  request.method == 'POST' or request.GET.get('editar') == '1'
+
     if request.method == 'POST':
         form = PerfilForm(request.POST, instance=request.user)
         if form.is_valid():
@@ -308,5 +311,6 @@ def perfil_usuario(request):
             messages.success(request, 'Perfil atualizado com sucesso!')
             return redirect('perfil_usuario')
     else:
-        form = PerfilForm(instance=request.user)
-    return render(request, 'contas/perfil_usuario.html', {'form': form})
+        form = PerfilForm(instance=request.user) if editando else None
+
+    return render(request, 'contas/perfil_usuario.html', {'form': form, 'editando': editando})
