@@ -91,11 +91,10 @@ class SupabaseStorage(Storage):
             timeout=15,
         )
 
-        if response.status_code == 404:
+        if response.status_code in (400, 404):
             return False
 
         response.raise_for_status()
-
         return True
 
     def url(self, name):
