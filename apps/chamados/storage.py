@@ -1,3 +1,4 @@
+
 import os
 import requests
 
@@ -30,18 +31,24 @@ class SupabaseStorage(Storage):
     def _url(self, name):
         path = quote(name, safe="/")
         bucket = quote(self.bucket, safe="")
+
         return (
             f"{self.base_url}/storage/v1/object/"
             f"{bucket}/{path}"
         )
 
     def _headers(self):
-        return {
+        headers = {
             "apikey": self.key,
-            "Authorization": f"Bearer {self.key}",
         }
+        if not self.key.startswith("sb_secret_"):
+            headers["Authorization"] = f"Bearer {self.key}"
+
+        return headers
 
     def _save(self, name, content):
+        content.seek(0)
+
         response = requests.post(
             self._url(name),
             headers={
@@ -59,23 +66,27 @@ class SupabaseStorage(Storage):
         )
 
         response.raise_for_status()
+
         return name
 
     def _open(self, name, mode="rb"):
         response = requests.get(
-            f"{self.base_url}/storage/v1/object/authenticated/"
-            f"{quote(self.bucket, safe='')}/{quote(name, safe='/')}",
+            (
+                f"{self.base_url}/storage/v1/object/authenticated/"
+                f"{quote(self.bucket, safe='')}/"
+                f"{quote(name, safe='/')}"
+            ),
             headers=self._headers(),
             timeout=30,
         )
 
         response.raise_for_status()
+
         return ContentFile(response.content, name=name)
 
     def exists(self, name):
         response = requests.head(
-            f"{self.base_url}/storage/v1/object/authenticated/"
-            f"{quote(self.bucket, safe='')}/{quote(name, safe='/')}",
+            self._url(name),
             headers=self._headers(),
             timeout=15,
         )
@@ -84,6 +95,7 @@ class SupabaseStorage(Storage):
             return False
 
         response.raise_for_status()
+
         return True
 
     def url(self, name):
