@@ -11,9 +11,11 @@ from .emails import enviar_convite
 from apps.chamados.models import chamados_do_usuario
 from django.db.models import ProtectedError
 from django.core.paginator import Paginator
+from django.views.decorators.cache import never_cache
 
 # Create your views here.
 
+@never_cache
 def login_view(request):
     if request.method == "POST":
         form = LoginForm(request, data=request.POST)
@@ -94,7 +96,7 @@ def senha_redefinida(request):
 
     return redefinida(request)
 
-
+@never_cache    
 @login_required
 def inicio_view(request):
     chamados = chamados_do_usuario(request.user)
@@ -137,6 +139,7 @@ def checar_empresa(usuario):
     if not usuario.is_empresa:
         raise PermissionDenied
 
+@never_cache
 @login_required
 def lista_funcionarios(request):
     checar_empresa(request.user)
@@ -148,6 +151,7 @@ def lista_funcionarios(request):
 
     return render(request, "contas/lista_funcionarios.html", {"funcionarios": funcionarios_pagina})
 
+@never_cache
 @login_required
 def criar_funcionario(request):
     checar_empresa(request.user)
@@ -166,6 +170,7 @@ def criar_funcionario(request):
         form = FuncionarioForm(request.user.empresa)
     return render(request, "contas/form_funcionario.html", {"form": form, "titulo": "Novo funcionário"})
 
+@never_cache
 @login_required
 def editar_funcionario(request, usuario_id):
     checar_empresa(request.user)
@@ -182,6 +187,7 @@ def editar_funcionario(request, usuario_id):
         form = EditarFuncionarioForm(request.user.empresa, instance=funcionario)
     return render(request, "contas/form_funcionario.html", {"form": form, "titulo": f"Editar {funcionario.nome}"})
 
+@never_cache
 @login_required
 def reenviar_convite(request, usuario_id):
     checar_empresa(request.user)
@@ -194,6 +200,7 @@ def reenviar_convite(request, usuario_id):
     return redirect("lista_funcionarios")
 
 
+@never_cache
 @login_required
 def lista_setores(request):
 
@@ -209,6 +216,7 @@ def lista_setores(request):
     return render(request, 'contas/lista_setores.html',{'setores': setores_pagina})
 
 
+@never_cache
 @login_required
 def criar_setor(request):
 
@@ -229,6 +237,7 @@ def criar_setor(request):
 
     return render(request,'contas/form_setores.html',{'form': form})
 
+@never_cache
 @login_required
 def editar_setor(request, pk):
 
@@ -266,6 +275,7 @@ def editar_setor(request, pk):
 
 
 # teste para não excluir setor se houver funcionários ou chamados vinculados a ele (o que o trecho acima deixava fazer)
+@never_cache
 @login_required
 def excluir_setor(request, pk):
 
