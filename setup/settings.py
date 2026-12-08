@@ -217,15 +217,18 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
-# Modelo Usuario utiliza email como identificador e não possui username.
+# django-allauth: usuário sem campo username
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
-ACCOUNT_LOGIN_METHODS = {"email"}
 
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+
+# Login social com Google
 SOCIALACCOUNT_ADAPTER = "apps.contas.adapters.HermesSocialAccountAdapter"
 SOCIALACCOUNT_AUTO_SIGNUP = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
-LOGIN_URL = "login"
+
 LOGIN_REDIRECT_URL = "inicio"
 
 # Configuração do Google OAuth
