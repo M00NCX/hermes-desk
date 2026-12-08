@@ -67,5 +67,22 @@
     </div>
     {% endfor %}
   </div>
+  {% if notas.paginator.num_pages > 1 %}
+<div class="filtros">
+    {% if notas.has_previous %}
+    <a class="botao-secundario" href="?page={{ notas.previous_page_number }}">
+        Anterior
+    </a>
+    {% endif %}
+
+    <span>Página {{ notas.number }} de {{ notas.paginator.num_pages }}</span>
+
+    {% if notas.has_next %}
+    <a class="botao-secundario" href="?page={{ notas.next_page_number }}">
+        Próxima
+    </a>
+    {% endif %}
+</div>
+{% endif %}
 </div>
 {% endblock %}

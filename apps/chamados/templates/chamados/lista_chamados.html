@@ -1,4 +1,6 @@
+```django
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block titulo %}Chamados{% endblock %}
 
@@ -10,26 +12,63 @@
                 <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">Chamados</h1>
                 <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">Acompanhe as solicitações abertas.</p>
             </div>
+
             <a href="{% url 'criar_chamado' %}" class="botao inline-block rounded-md bg-egeu-900 px-5 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
                 Novo chamado
             </a>
         </div>
 
+        <form method="get" class="filtros mt-6 flex flex-col gap-3 sm:flex-row">
+            <select name="caixa" class="min-w-0 rounded-md border border-marmore-200 bg-white px-3 py-2.5 text-sm text-egeu-900 focus:border-ouro-500 focus:outline-none focus:ring-1 focus:ring-ouro-500">
+                <option value="">{% if user.is_empresa %}Todos da empresa{% else %}Todos os meus{% endif %}</option>
+                {% if user.is_funcionario %}
+                <option value="recebidos" {% if caixa == "recebidos" %}selected{% endif %}>Recebidos por mim</option>
+                {% endif %}
+                <option value="enviados" {% if caixa == "enviados" %}selected{% endif %}>Abertos por mim</option>
+            </select>
+
+            <select name="status" class="min-w-0 rounded-md border border-marmore-200 bg-white px-3 py-2.5 text-sm text-egeu-900 focus:border-ouro-500 focus:outline-none focus:ring-1 focus:ring-ouro-500">
+                <option value="">Todos os status</option>
+                {% for valor, nome in status_choices %}
+                <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>{{ nome }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="rounded-md bg-egeu-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
+                Filtrar
+            </button>
+        </form>
+
         <div class="painel mt-6 divide-y divide-marmore-200 overflow-hidden rounded-lg border border-marmore-200 bg-white shadow-sm">
             {% for chamado in chamados %}
                 <a href="{% url 'detalhes_chamado' chamado.id %}" class="chamado-item group flex flex-col justify-between gap-3 p-5 transition hover:bg-marmore-100 sm:flex-row sm:items-center">
-                    <div>
+                    <div class="min-w-0">
                         <strong class="font-display text-base font-semibold text-egeu-900 transition group-hover:text-ouro-600">
-                            {{ chamado.titulo }}
+                            #{{ chamado.id }} · {{ chamado.titulo }}
                         </strong>
+
                         <p class="chamado-meta mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-marmore-500">
-                            <span>{{ chamado.get_setor_display }}</span>
+                            <span>{{ chamado.setor.nome }}</span>
                             <span>·</span>
+                            <span>{{ chamado.servico.nome }}</span>
+                        </p>
+
+                        <p class="chamado-meta mt-1 flex flex-wrap items-center gap-1.5 text-xs text-marmore-500">
+                            <span>De {{ chamado.solicitante.nome }} para {{ chamado.responsavel.nome|default:"-" }}</span>
+                        </p>
+
+                        <p class="chamado-meta mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-marmore-500">
+                            <span>Prioridade</span>
                             <span class="rounded px-1.5 py-0.5 font-semibold
                                 {% if chamado.prioridade == 'ALTA' %}bg-red-100 text-red-700
                                 {% elif chamado.prioridade == 'MEDIA' %}bg-amber-100 text-amber-800
                                 {% else %}bg-emerald-100 text-emerald-700{% endif %}">
                                 {{ chamado.get_prioridade_display }}
+                            </span>
+                            <span>·</span>
+                            <span>Prazo</span>
+                            <span class="{% if chamado.prazo < hoje and not chamado.encerrado %}rounded bg-red-100 px-1.5 py-0.5 font-semibold text-red-700{% else %}text-marmore-500{% endif %}">
+                                {{ chamado.prazo|naturalday }}
                             </span>
                         </p>
                     </div>
@@ -45,5 +84,26 @@
                 <p class="vazio p-8 text-center text-sm text-marmore-500">Nenhum chamado encontrado.</p>
             {% endfor %}
         </div>
+
+        {% if chamados.paginator.num_pages > 1 %}
+        <div class="filtros mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-marmore-600">
+            {% if chamados.has_previous %}
+                <a class="botao-secundario rounded-md border border-marmore-200 bg-white px-4 py-2 transition hover:border-ouro-500 hover:text-ouro-600"
+                   href="?page={{ chamados.previous_page_number }}&caixa={{ caixa }}&status={{ status }}">
+                    Anterior
+                </a>
+            {% endif %}
+
+            <span class="text-xs font-medium">Página {{ chamados.number }} de {{ chamados.paginator.num_pages }}</span>
+
+            {% if chamados.has_next %}
+                <a class="botao-secundario rounded-md border border-marmore-200 bg-white px-4 py-2 transition hover:border-ouro-500 hover:text-ouro-600"
+                   href="?page={{ chamados.next_page_number }}&caixa={{ caixa }}&status={{ status }}">
+                    Próxima
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
 {% endblock %}
+```
