@@ -39,7 +39,6 @@ class FinalizarContaForm(SetPasswordForm):
     telefone = forms.CharField(
         label="Telefone", max_length=15, required=False,
         validators=[telefone_validator],
-        help_text="Formato (XX) XXXXX-XXXX",
     )
 
     field_order = ['telefone', 'new_password1', 'new_password2']
