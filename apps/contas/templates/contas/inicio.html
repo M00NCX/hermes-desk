@@ -32,16 +32,26 @@
   </a>
 
   <a
-    href="{% url 'lista_notificacoes' %}"
-    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  href="{% url 'lista_notificacoes' %}"
+  class="card group relative block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+>
+  {% if tem_notificacoes_nao_lidas %}
+  <span
+    class="absolute right-5 top-5 h-2.5 w-2.5 rounded-full bg-ouro-500 shadow-[0_0_8px_rgba(197,157,75,0.45)]"
+    title="Você tem notificações não lidas"
+  ></span>
+  {% endif %}
+
+  <h2
+    class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
   >
-    <h2
-      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
-    >
-      Notificações
-    </h2>
-    <p class="mt-1.5 text-sm text-marmore-600">Ver avisos e atualizações</p>
-  </a>
+    Notificações
+  </h2>
+
+  <p class="mt-1.5 text-sm text-marmore-600">
+    Ver avisos e atualizações
+  </p>
+</a>
 
   {% if user.tipo == "ADMIN" %}
   <a

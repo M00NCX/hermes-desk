@@ -104,7 +104,10 @@ def inicio_view(request):
         "fechados": chamados.filter(status="FECHADO").count(),
         "recebidos": chamados.filter(responsavel=request.user).exclude(status__in=["FECHADO", "ARQUIVADO"]).count(),
     }
-    return render(request, "contas/inicio.html", {"resumo": resumo})
+    tem_notificacoes_nao_lidas = request.user.notificacoes.filter(
+        lida=False
+    ).exists()
+    return render(request, "contas/inicio.html", {"resumo": resumo, "tem_notificacoes_nao_lidas": tem_notificacoes_nao_lidas})
 
 # Link enviado por e-mail para a empresa ou o funcionário definir a senha
 def finalizar_conta(request, uidb64, token):
