@@ -53,4 +53,22 @@
             </tbody>
         </table>
     </div>
+
+    {% if servicos.paginator.num_pages > 1 %}
+        <div class="filtros">
+            {% if servicos.has_previous %}
+            <a class="botao-secundario" href="?page={{ servicos.previous_page_number }}">
+                Anterior
+            </a>
+            {% endif %}
+
+            <span>Página {{ servicos.number }} de {{ servicos.paginator.num_pages }}</span>
+
+            {% if servicos.has_next %}
+            <a class="botao-secundario" href="?page={{ servicos.next_page_number }}">
+                Próxima
+            </a>
+            {% endif %}
+        </div>
+    {% endif %}
 {% endblock %}

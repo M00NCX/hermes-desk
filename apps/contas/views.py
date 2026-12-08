@@ -10,6 +10,7 @@ from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarC
 from .emails import enviar_convite
 from apps.chamados.models import chamados_do_usuario
 from django.db.models import ProtectedError
+from django.core.paginator import Paginator
 
 # Create your views here.
 
@@ -80,7 +81,11 @@ def lista_funcionarios(request):
     checar_empresa(request.user)
     funcionarios = Usuario.objects.filter(empresa=request.user.empresa, tipo=Usuario.Tipo.FUNCIONARIO).order_by("setor", "nome")
 
-    return render(request, "contas/lista_funcionarios.html", {"funcionarios": funcionarios})
+    paginator = Paginator(funcionarios, 10)
+    pagina = request.GET.get("page")
+    funcionarios_pagina = paginator.get_page(pagina)
+
+    return render(request, "contas/lista_funcionarios.html", {"funcionarios": funcionarios_pagina})
 
 @login_required
 def criar_funcionario(request):
@@ -136,7 +141,11 @@ def lista_setores(request):
 
     setores = Setor.objects.filter(empresa=request.user.empresa).order_by('nome')
 
-    return render(request, 'contas/lista_setores.html',{'setores': setores})
+    paginator = Paginator(setores, 10)
+    pagina = request.GET.get("page")
+    setores_pagina = paginator.get_page(pagina)
+
+    return render(request, 'contas/lista_setores.html',{'setores': setores_pagina})
 
 
 @login_required
