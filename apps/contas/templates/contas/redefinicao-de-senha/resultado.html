@@ -1,41 +1,73 @@
+
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ titulo }} — Hermes Desk</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
+{% block titulo %}Recuperar senha — Hermes Desk{% endblock %}
 
-<body class="pagina-login">
+{% block body_class %}
+min-h-screen bg-white font-sans text-egeu-900
+{% endblock %}
 
-    <div class="login-esquerda">
-        <div class="login-marca">
-            <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
-            <p class="login-produto">Atendimento ágil do <strong>chamado à solução</strong></p>
-        </div>
-        <p class="login-copy">© 2026 Hermes Desk</p>
+{% block estrutura %}
+
+<div class="grid min-h-screen grid-cols-1 md:grid-cols-2">
+
+
+  <div
+    class="relative flex flex-col items-center justify-center overflow-hidden bg-egeu-900 px-8 py-12 text-center text-marmore-100 md:px-12"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(201,162,39,0.18),transparent_60%)]"
+    ></div>
+
+    <div class="relative flex flex-col items-center">
+      <img
+        src="{% static 'img/logo-branca.png' %}"
+        alt="Hermes Desk"
+        class="mb-6 max-w-[180px]"
+      />
+
+      <p class="max-w-sm text-lg leading-relaxed text-marmore-200">
+        Atendimento ágil do
+        <strong class="font-semibold text-ouro-300">
+          chamado à solução
+        </strong>
+      </p>
     </div>
 
-    <div class="login-direita">
-        <div class="login-caixa">
+    <p class="absolute bottom-6 text-xs text-marmore-400">
+      © 2026 Hermes Desk
+    </p>
+  </div>
+    
 
-            <p class="login-rotulo">HERMES DESK</p>
+  
+  <div class="flex min-h-screen items-center justify-center px-6 py-10">
+    <div class="w-full max-w-sm">
 
-            <h1>{{ titulo }}</h1>
+            <div class="mb-10">
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-ouro-600">
+                    HERMES DESK
+                </p>
 
-            <p class="login-subtitulo">
-                {{ mensagem }}
-            </p>
+                <h1 class="mb-4 font-serif text-3xl font-bold text-egeu-900 sm:text-4xl">
+                    {{ titulo }}
+                </h1>
 
-            <a href="{% url 'login' %}" class="login-botao">
+                <p class="text-sm leading-relaxed text-marmore-500">
+                    {{ mensagem }}
+                </p>
+            </div>
+
+            <a
+                href="{% url 'login' %}"
+                class="flex w-full items-center justify-center rounded-lg bg-egeu-900 px-6 py-4 text-sm font-semibold text-white shadow-md transition duration-200 hover:bg-egeu-800"
+            >
                 Voltar ao login
             </a>
 
         </div>
     </div>
 
-</body>
-</html>
+</div>
+{% endblock %}

@@ -1,63 +1,170 @@
+
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}Hermes Desk{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
 
-<body>
-    <div class="{% if user.is_authenticated %}dashboard{% endif %}">
-        {% if user.is_authenticated %}
-        <aside class="menu-lateral">
-            <div class="menu-topo">
-                <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="menu-logo">
-                {% if user.empresa %}
-                <p class="menu-empresa">{{ user.empresa.nome }}</p>
-                {% endif %}
-            </div>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-            <nav class="menu-links">
-                <a href="{% url 'inicio' %}">Início</a>
-                <a href="{% url 'lista_chamados' %}">Chamados</a>
-                <a href="{% url 'lista_notificacoes' %}"> Notificações
-                    {% if notificacoes_nao_lidas %}<span class="menu-contador">{{ notificacoes_nao_lidas }}</span>{% endif %}
-                </a>
-                {% if user.is_empresa %}
-                <a href="{% url 'lista_funcionarios' %}">Funcionários</a>
-                <a href="{% url 'lista_setores' %}">Setores</a>
-                <a href="{% url 'lista_servicos' %}">Serviços</a>
-                {% endif %}
-                {% if user.is_staff %}
-                <a href="{% url 'admin:index' %}">Django Admin</a>
-                {% endif %}
-            </nav>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-            <div class="menu-rodape">
-                <p class="menu-usuario">{{ user.nome }}</p>
-                <p class="menu-info">
-                    {{ user.get_tipo_display }}
-                    {% if user.setor %} · {{ user.setor.nome }}{% endif %}
-                </p>
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="menu-sair">Sair</button>
-                </form>
-            </div>
-        </aside>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Cinzel', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              egeu: {
+                800: '#16324f',
+                900: '#0f2338',
+              },
+              ouro: {
+                300: '#e5c96b',
+                400: '#d4b243',
+                500: '#c9a227',
+                600: '#a68218',
+              },
+              marmore: {
+                100: '#f8f7f4',
+                200: '#ebe8e1',
+                400: '#9e9a90',
+                500: '#757168',
+                600: '#57534a',
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    {% block head %}{% endblock %}
+  </head>
+
+  <body
+    class="{% block body_class %}min-h-screen bg-marmore-100 font-sans text-egeu-900{% endblock %}"
+  >
+    {% block estrutura %}
+
+    <div
+      class="{% if user.is_authenticated %}dashboard flex min-h-screen flex-col md:flex-row{% endif %}"
+    >
+      {% if user.is_authenticated %}
+
+      <aside
+        class="menu-lateral relative flex w-full flex-col justify-between overflow-hidden bg-egeu-900 text-marmore-100 md:min-h-screen md:w-64 md:shrink-0"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(201,162,39,0.14),transparent_65%)]"
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative">
+          <div class="menu-topo border-b border-white/10 px-6 py-6">
+            <img
+              src="{% static 'img/logo-branca.png' %}"
+              alt="Hermes Desk"
+              class="menu-logo max-w-[140px]"
+            />
+          </div>
+
+          <nav class="menu-links flex flex-col space-y-1 px-3 py-5">
+            <a
+              href="{% url 'inicio' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Início
+            </a>
+
+            <a
+              href="{% url 'lista_chamados' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Chamados
+            </a>
+
+            <a
+              href="{% url 'lista_notificacoes' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Notificações
+            </a>
+
+            {% if user.tipo == "ADMIN" %}
+            <a
+              href="{% url 'criar_usuario' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Criar usuário
+            </a>
+
+            <a
+              href="{% url 'criar_empresa' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Criar empresa
+            </a>
+            {% endif %}
+          </nav>
+        </div>
+
+        <div class="menu-rodape relative border-t border-white/10 px-6 py-5">
+          <p class="menu-usuario text-sm font-semibold text-white">
+            {{ user.nome }}
+          </p>
+
+          <p class="menu-info mt-0.5 text-xs text-ouro-300">
+            {{ user.tipo }} · {{ user.empresa }}
+          </p>
+
+          <form method="post" action="{% url 'logout' %}" class="mt-4">
+            {% csrf_token %}
+
+            <button
+              type="submit"
+              class="menu-sair w-full rounded-md border border-white/15 bg-egeu-800/70 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-marmore-200 transition hover:border-ouro-500/60 hover:text-ouro-300"
+            >
+              Sair
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      {% endif %}
+
+      <main
+        class="{% if user.is_authenticated %}area-principal flex-1 bg-white p-6 md:p-10{% else %}conteudo mx-auto max-w-5xl p-6{% endif %}"
+      >
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+          {% for message in messages %}
+          <p
+            class="rounded-md border-l-4 border-ouro-500 bg-marmore-100 px-4 py-3 text-sm text-egeu-900 shadow-sm"
+          >
+            {{ message }}
+          </p>
+          {% endfor %}
+        </div>
         {% endif %}
 
-        <main class="{% if user.is_authenticated %}area-principal{% else %}conteudo{% endif %}">
-            {% for message in messages %}
-            <p class="alerta alerta-{{ message.tags }}">{{ message }}</p>
-            {% endfor %}
-            {% block conteudo %}{% endblock %}
-        </main>
+        {% block conteudo %}{% endblock %}
+      </main>
     </div>
-    {% block scripts %}{% endblock %}
-</body>
 
+    {% endblock %}
+
+    {% block scripts %}{% endblock %}
+  </body>
 </html>

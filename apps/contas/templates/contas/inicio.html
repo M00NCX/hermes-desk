@@ -1,93 +1,111 @@
-{% extends "base.html" %}
-{% load humanize %}
+{% extends "base.html" %} {% block titulo %}Início{% endblock %} {% block conteudo %} {% if user.is_authenticated %}
+<h1 class="font-display text-3xl font-semibold text-egeu-900">
+  Olá, {{ user.nome }}
+</h1>
+<p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
+  Bem-vindo ao painel do Hermes Desk.
+</p>
 
-{% block titulo %}Início{% endblock %}
+<div class="cards mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <a
+    href="{% url 'lista_chamados' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Chamados
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Ver e acompanhar solicitações</p>
+  </a>
 
-{% block conteudo %}
-<div class="pagina-topo">
-    <div>
-        <h1>Olá, {{ user.nome }}</h1>
-        <p class="dashboard-subtitulo">
-            {% if user.empresa %}
-                {{ user.empresa.nome }}{% if user.setor %} · {{ user.setor.nome }}{% endif %}
-            {% else %}
-                Bem-vindo ao painel do Hermes Desk.
-            {% endif %}
-        </p>
-    </div>
-    <a href="{% url 'criar_chamado' %}" class="botao">Novo chamado</a>
+  <a
+    href="{% url 'criar_chamado' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Novo chamado
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Abrir uma nova solicitação</p>
+  </a>
+
+  <a
+    href="{% url 'lista_notificacoes' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Notificações
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Ver avisos e atualizações</p>
+  </a>
+
+  {% if user.tipo == "ADMIN" %}
+  <a
+    href="{% url 'criar_usuario' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Usuários
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Cadastrar novo usuário</p>
+  </a>
+
+  <a
+    href="{% url 'criar_empresa' %}"
+    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+  >
+    <h2
+      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
+    >
+      Empresas
+    </h2>
+    <p class="mt-1.5 text-sm text-marmore-600">Cadastrar nova empresa</p>
+  </a>
+  {% endif %}
 </div>
 
-<section class="inicio-secao">
-    <h2 class="inicio-titulo">Resumo dos chamados</h2>
-    <div class="cards">
-        <a href="{% url 'lista_chamados' %}?status=ABERTO" class="card card-metrica">
-            <span class="badge badge-aberto">Abertos</span>
-            <p class="card-numero">{{ resumo.abertos|intcomma }}</p>
-            <p class="card-legenda">Aceitos, aguardando atendimento</p>
-        </a>
-        <a href="{% url 'lista_chamados' %}?status=EM_ANDAMENTO" class="card card-metrica">
-            <span class="badge badge-em_andamento">Em andamento</span>
-            <p class="card-numero">{{ resumo.em_andamento|intcomma }}</p>
-            <p class="card-legenda">Em atendimento agora</p>
-        </a>
-        <a href="{% url 'lista_chamados' %}?status=FECHADO" class="card card-metrica">
-            <span class="badge badge-fechado">Concluídos</span>
-            <p class="card-numero">{{ resumo.fechados|intcomma }}</p>
-            <p class="card-legenda">Finalizados</p>
-        </a>
-        {% if user.is_funcionario %}
-        <a href="{% url 'lista_chamados' %}?caixa=recebidos" class="card card-metrica">
-            <span class="badge">Recebidos</span>
-            <p class="card-numero">{{ resumo.recebidos|intcomma }}</p>
-            <p class="card-legenda">Pendentes com você</p>
-        </a>
-        {% endif %}
-    </div>
-</section>
-
-<section class="inicio-secao">
-    <h2 class="inicio-titulo">Atalhos</h2>
-    <div class="cards">
-        <a href="{% url 'lista_chamados' %}" class="card card-atalho">
-            <strong>Chamados</strong>
-            <p>Ver e filtrar solicitações</p>
-        </a>
-        <a href="{% url 'lista_notificacoes' %}" class="card card-atalho">
-            <strong>Notificações</strong>
-            <p>
-                {% if notificacoes_nao_lidas %}
-                    {{ notificacoes_nao_lidas }} não lida{{ notificacoes_nao_lidas|pluralize }}
-                {% else %}
-                    Sem avisos novos
-                {% endif %}
-            </p>
-        </a>
-        {% if user.is_empresa %}
-        <a href="{% url 'lista_funcionarios' %}" class="card card-atalho">
-            <strong>Funcionários</strong>
-            <p>Cadastrar e gerenciar a equipe</p>
-        </a>
-        <a href="{% url 'lista_setores' %}" class="card card-atalho">
-            <strong>Setores</strong>
-            <p>Organizar os setores da empresa</p>
-        </a>
-        <a href="{% url 'lista_servicos' %}" class="card card-atalho">
-            <strong>Serviços</strong>
-            <p>Definir serviços por setor</p>
-        </a>
-        {% endif %}
-    </div>
-</section>
-
-<section class="inicio-secao">
-    <h2 class="inicio-titulo">Sua conta</h2>
-    <div class="painel-info">
-        <p><strong>Nome:</strong> {{ user.nome }}</p>
-        <p><strong>Tipo:</strong> {{ user.get_tipo_display }}</p>
-        {% if user.setor %}<p><strong>Setor:</strong> {{ user.setor.nome }}</p>{% endif %}
-        <p><strong>Empresa:</strong> {{ user.empresa|default:"-" }}</p>
-        <p><strong>E-mail:</strong> {{ user.email }}</p>
-    </div>
-</section>
-{% endblock %}
+<div
+  class="painel-info mt-8 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm"
+>
+  <h2
+    class="border-b border-marmore-200 pb-3 font-display text-lg font-semibold text-egeu-900"
+  >
+    Sua conta
+  </h2>
+  <div class="mt-4 space-y-2 text-sm text-marmore-600">
+    <p>
+      <strong class="font-medium text-egeu-900">Nome:</strong> {{ user.nome }}
+    </p>
+    <p>
+      <strong class="font-medium text-egeu-900">Tipo:</strong> {{ user.tipo }}
+    </p>
+    <p>
+      <strong class="font-medium text-egeu-900">Empresa:</strong> {{
+      user.empresa }}
+    </p>
+    <p>
+      <strong class="font-medium text-egeu-900">E-mail:</strong> {{ user.email
+      }}
+    </p>
+  </div>
+</div>
+{% else %}
+<div
+  class="rounded-lg border border-marmore-200 bg-marmore-100 p-6 text-center"
+>
+  <p class="text-sm text-marmore-600">Você não está logado.</p>
+  <p class="mt-3">
+    <a
+      href="{% url 'login' %}"
+      class="inline-block rounded-md bg-egeu-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-egeu-800"
+      >Entrar</a
+    >
+  </p>
+</div>
+{% endif %} {% endblock %}
