@@ -34,7 +34,7 @@ def lista_chamados(request):
         chamados = chamados.filter(status=status)
 
     # adição da paginação (deixei 5 por página, depois ajustar)
-    paginator = Paginator(chamados, 20)
+    paginator = Paginator(chamados, 5)
     pagina = request.GET.get("page")
     chamados_pagina = paginator.get_page(pagina)
 
@@ -236,7 +236,7 @@ def lista_servicos(request):
 
     servicos = Servico.objects.filter(setor__empresa=request.user.empresa).select_related('setor').order_by('setor__nome', 'nome')
 
-    paginator = Paginator(servicos, 8)
+    paginator = Paginator(servicos, 5)
     pagina = request.GET.get("page")
     servicos_pagina = paginator.get_page(pagina)
 
