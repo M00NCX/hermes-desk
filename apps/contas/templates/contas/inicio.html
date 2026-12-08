@@ -1,85 +1,294 @@
-{% extends "base.html" %} {% block titulo %}Início{% endblock %} {% block conteudo %} {% if user.is_authenticated %}
-<h1 class="font-display text-3xl font-semibold text-egeu-900">
-  Olá, {{ user.nome }}
-</h1>
-<p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
-  Bem-vindo ao painel do Hermes Desk.
-</p>
+{% extends "base.html" %}
+{% load humanize %}
 
-<div class="cards mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-  <a
-    href="{% url 'lista_chamados' %}"
-    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
-  >
-    <h2
-      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
-    >
-      Chamados
-    </h2>
-    <p class="mt-1.5 text-sm text-marmore-600">Ver e acompanhar solicitações</p>
-  </a>
+{% block titulo %}Início{% endblock %}
 
-  <a
-    href="{% url 'criar_chamado' %}"
-    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
-  >
-    <h2
-      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
-    >
-      Novo chamado
-    </h2>
-    <p class="mt-1.5 text-sm text-marmore-600">Abrir uma nova solicitação</p>
-  </a>
+{% block conteudo %}
 
-  <a
-  href="{% url 'lista_notificacoes' %}"
-  class="card group relative block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
->
-  {% if tem_notificacoes_nao_lidas %}
-  <span
-    class="absolute right-5 top-5 h-2.5 w-2.5 rounded-full bg-ouro-500 shadow-[0_0_8px_rgba(197,157,75,0.45)]"
-    title="Você tem notificações não lidas"
-  ></span>
-  {% endif %}
+{% if user.is_authenticated %}
 
-  <h2
-    class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
-  >
-    Notificações
-  </h2>
+<div class="mb-8">
+    <h1 class="font-display text-3xl font-semibold text-egeu-900">
+        Olá, {{ user.nome }}
+    </h1>
 
-  <p class="mt-1.5 text-sm text-marmore-600">
-    Ver avisos e atualizações
-  </p>
-</a>
-
-  {% if user.tipo == "ADMIN" %}
-  <a
-    href="{% url 'criar_funcionario' %}"
-    class="card group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
-  >
-    <h2
-      class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600"
-    >
-      Usuários
-    </h2>
-    <p class="mt-1.5 text-sm text-marmore-600">Cadastrar novo usuário</p>
-  </a>
-
-  {% endif %}
+    <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
+        {% if user.empresa %}
+            {{ user.empresa.nome }}{% if user.setor %} · {{ user.setor.nome }}{% endif %}
+        {% else %}
+            Bem-vindo ao painel do Hermes Desk.
+        {% endif %}
+    </p>
 </div>
+
+<section class="mb-10">
+    <h2 class="mb-5 font-display text-xl font-semibold text-egeu-900">
+        Resumo dos chamados
+    </h2>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+        <a
+            href="{% url 'lista_chamados' %}?status=ABERTO"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <span class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+                Abertos
+            </span>
+
+            <p class="mt-4 font-display text-3xl font-semibold text-egeu-900">
+                {{ resumo.abertos|intcomma }}
+            </p>
+
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Aceitos, aguardando atendimento
+            </p>
+        </a>
+
+        <a
+            href="{% url 'lista_chamados' %}?status=EM_ANDAMENTO"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                Em andamento
+            </span>
+
+            <p class="mt-4 font-display text-3xl font-semibold text-egeu-900">
+                {{ resumo.em_andamento|intcomma }}
+            </p>
+
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Em atendimento agora
+            </p>
+        </a>
+
+        <a
+            href="{% url 'lista_chamados' %}?status=FECHADO"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                Concluídos
+            </span>
+
+            <p class="mt-4 font-display text-3xl font-semibold text-egeu-900">
+                {{ resumo.fechados|intcomma }}
+            </p>
+
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Finalizados
+            </p>
+        </a>
+
+        {% if user.is_funcionario %}
+        <a
+            href="{% url 'lista_chamados' %}?caixa=recebidos"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <span class="inline-flex rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+                Recebidos
+            </span>
+
+            <p class="mt-4 font-display text-3xl font-semibold text-egeu-900">
+                {{ resumo.recebidos|intcomma }}
+            </p>
+
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Pendentes com você
+            </p>
+        </a>
+        {% endif %}
+
+    </div>
+</section>
+
+<section class="mb-10">
+    <h2 class="mb-5 font-display text-xl font-semibold text-egeu-900">
+        Atalhos
+    </h2>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+        <a
+            href="{% url 'lista_chamados' %}"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Chamados
+            </h3>
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Ver e filtrar solicitações
+            </p>
+        </a>
+
+        <a
+            href="{% url 'criar_chamado' %}"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Novo chamado
+            </h3>
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Abrir uma nova solicitação
+            </p>
+        </a>
+
+        <a
+            href="{% url 'lista_notificacoes' %}"
+            class="group relative block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            {% if tem_notificacoes_nao_lidas %}
+            <span
+                class="absolute right-5 top-5 h-2.5 w-2.5 rounded-full bg-ouro-500 shadow-[0_0_8px_rgba(197,157,75,0.45)]"
+                title="Você tem notificações não lidas"
+            ></span>
+            {% endif %}
+
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Notificações
+            </h3>
+
+            <p class="mt-1.5 text-sm text-marmore-600">
+                {% if notificacoes_nao_lidas %}
+                    {{ notificacoes_nao_lidas }} não lida{{ notificacoes_nao_lidas|pluralize }}
+                {% else %}
+                    Sem avisos novos
+                {% endif %}
+            </p>
+        </a>
+
+        {% if user.is_empresa %}
+
+        <a
+            href="{% url 'lista_funcionarios' %}"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Funcionários
+            </h3>
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Cadastrar e gerenciar a equipe
+            </p>
+        </a>
+
+        <a
+            href="{% url 'lista_setores' %}"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Setores
+            </h3>
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Organizar os setores da empresa
+            </p>
+        </a>
+
+        <a
+            href="{% url 'lista_servicos' %}"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Serviços
+            </h3>
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Definir serviços por setor
+            </p>
+        </a>
+
+        {% endif %}
+
+        {% if user.tipo == "ADMIN" %}
+        <a
+            href="{% url 'criar_funcionario' %}"
+            class="group block rounded-lg border border-marmore-200 bg-marmore-100 p-6 transition hover:border-ouro-500 hover:bg-white hover:shadow-md"
+        >
+            <h3 class="font-display text-xl font-semibold text-egeu-900 transition group-hover:text-ouro-600">
+                Usuários
+            </h3>
+            <p class="mt-1.5 text-sm text-marmore-600">
+                Cadastrar novo usuário
+            </p>
+        </a>
+        {% endif %}
+
+    </div>
+</section>
+
+<section class="mb-6">
+    <h2 class="mb-5 font-display text-xl font-semibold text-egeu-900">
+        Sua conta
+    </h2>
+
+    <div class="rounded-lg border border-marmore-200 bg-marmore-100 p-6">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
+                    Nome
+                </p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">
+                    {{ user.nome }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
+                    Tipo
+                </p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">
+                    {{ user.get_tipo_display }}
+                </p>
+            </div>
+
+            {% if user.setor %}
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
+                    Setor
+                </p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">
+                    {{ user.setor.nome }}
+                </p>
+            </div>
+            {% endif %}
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
+                    Empresa
+                </p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">
+                    {{ user.empresa|default:"-" }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
+                    E-mail
+                </p>
+                <p class="mt-1 break-all text-sm font-medium text-egeu-900">
+                    {{ user.email }}
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
 
 {% else %}
-<div
-  class="rounded-lg border border-marmore-200 bg-marmore-100 p-6 text-center"
->
-  <p class="text-sm text-marmore-600">Você não está logado.</p>
-  <p class="mt-3">
-    <a
-      href="{% url 'login' %}"
-      class="inline-block rounded-md bg-egeu-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-egeu-800"
-      >Entrar</a
-    >
-  </p>
+
+<div class="rounded-lg border border-marmore-200 bg-marmore-100 p-6 text-center">
+    <p class="text-sm text-marmore-600">
+        Você não está logado.
+    </p>
+
+    <p class="mt-3">
+        <a
+            href="{% url 'login' %}"
+            class="inline-block rounded-md bg-egeu-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-egeu-800"
+        >
+            Entrar
+        </a>
+    </p>
 </div>
-{% endif %} {% endblock %}
+
+{% endif %}
+
+{% endblock %}

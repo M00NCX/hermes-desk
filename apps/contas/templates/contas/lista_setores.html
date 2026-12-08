@@ -1,74 +1,149 @@
-
 {% extends "base.html" %}
 
 {% block titulo %}Setores{% endblock %}
 
 {% block conteudo %}
-    <div class="pagina-topo">
+<div class="mx-auto max-w-5xl">
+
+    <div class="pagina-topo flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-            <h1>Setores</h1>
-            <p class="dashboard-subtitulo">
+            <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">
+                Administração
+            </p>
+
+            <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">
+                Setores
+            </h1>
+
+            <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
                 Gerencie os setores da {{ user.empresa.nome }}.
             </p>
         </div>
-        <a href="{% url 'criar_setor' %}" class="botao">Novo setor</a>
+
+        <a
+            href="{% url 'criar_setor' %}"
+            class="botao inline-flex items-center justify-center rounded-md bg-egeu-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2"
+        >
+            Novo setor
+        </a>
     </div>
 
-    <div class="painel">
-        <table class="tabela">
-            <thead>
-                <tr>
-                    <th>Nome</th>
-                    <th>Funcionários</th>
-                    <th>Serviços</th>
-                    <th></th>
-                </tr>
-            </thead>
+    <div class="painel mt-6 overflow-hidden rounded-lg border border-marmore-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
 
-            <tbody>
-                {% for setor in setores %}
-                <tr>
-                    <td>{{ setor.nome }}</td>
-                    <td>{{ setor.usuarios.count }}</td>
-                    <td>{{ setor.servicos.count }}</td>
-                    <td class="acoes">
-                        <a href="{% url 'editar_setor' setor.id %}">Editar</a>
+            <table class="tabela w-full min-w-[650px] border-collapse text-left text-sm">
 
-                        <form method="post"
-                              action="{% url 'excluir_setor' setor.id %}"
-                              onsubmit="return confirm('Tem certeza que deseja excluir este setor?')">
-                              {% csrf_token %}
-                              <button type="submit" class="botao-link">Excluir</button>
-                        </form>
-                    </td>
-                </tr>
+                <thead>
+                    <tr class="border-b border-marmore-200 bg-marmore-100">
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-marmore-600">
+                            Nome
+                        </th>
 
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="vazio">
-                        Nenhum setor cadastrado.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-marmore-600">
+                            Funcionários
+                        </th>
+
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-marmore-600">
+                            Serviços
+                        </th>
+
+                        <th class="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-marmore-600"></th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-marmore-200">
+
+                    {% for setor in setores %}
+
+                    <tr class="transition hover:bg-marmore-100/70">
+
+                        <td class="px-5 py-4 font-medium text-egeu-900">
+                            {{ setor.nome }}
+                        </td>
+
+                        <td class="px-5 py-4 text-marmore-600">
+                            {{ setor.usuarios.count }}
+                        </td>
+
+                        <td class="px-5 py-4 text-marmore-600">
+                            {{ setor.servicos.count }}
+                        </td>
+
+                        <td class="acoes px-5 py-4">
+                            <div class="flex flex-wrap items-center gap-3">
+
+                                <a
+                                    href="{% url 'editar_setor' setor.id %}"
+                                    class="text-xs font-semibold text-egeu-900 underline decoration-ouro-500 underline-offset-4 transition hover:text-ouro-600"
+                                >
+                                    Editar
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="{% url 'excluir_setor' setor.id %}"
+                                    onsubmit="return confirm('Tem certeza que deseja excluir este setor?')"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="botao-link text-xs font-semibold text-red-600 underline decoration-red-300 underline-offset-4 transition hover:text-red-800"
+                                    >
+                                        Excluir
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="vazio px-5 py-10 text-center text-sm text-marmore-600">
+                            Nenhum setor cadastrado.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
     </div>
 
     {% if setores.paginator.num_pages > 1 %}
-        <div class="filtros">
-            {% if setores.has_previous %}
-            <a class="botao-secundario" href="?page={{ setores.previous_page_number }}">
-                Anterior
-            </a>
-            {% endif %}
 
-            <span>Página {{ setores.number }} de {{ setores.paginator.num_pages }}</span>
+    <div class="filtros mt-6 flex flex-wrap items-center justify-center gap-4">
 
-            {% if setores.has_next %}
-            <a class="botao-secundario" href="?page={{ setores.next_page_number }}">
-                Próxima
-            </a>
-            {% endif %}
-        </div>
+        {% if setores.has_previous %}
+        <a
+            class="botao-secundario inline-flex items-center rounded-md border border-marmore-200 bg-white px-4 py-2 text-xs font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-marmore-100"
+            href="?page={{ setores.previous_page_number }}"
+        >
+            Anterior
+        </a>
+        {% endif %}
+
+        <span class="text-xs font-medium text-marmore-600">
+            Página {{ setores.number }} de {{ setores.paginator.num_pages }}
+        </span>
+
+        {% if setores.has_next %}
+        <a
+            class="botao-secundario inline-flex items-center rounded-md border border-marmore-200 bg-white px-4 py-2 text-xs font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-marmore-100"
+            href="?page={{ setores.next_page_number }}"
+        >
+            Próxima
+        </a>
+        {% endif %}
+
+    </div>
+
     {% endif %}
+
+</div>
 {% endblock %}

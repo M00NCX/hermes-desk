@@ -1,39 +1,76 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finalize sua conta — Hermes Desk</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
+{% block titulo %}Finalize sua conta — Hermes Desk{% endblock %}
 
-<body class="pagina-login">
-    <div class="login-esquerda">
-        <div class="login-marca">
-            <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
-            <p class="login-produto">Atendimento ágil do <strong>chamado à solução</strong></p>
-        </div>
-        <p class="login-copy">© 2026 Hermes Desk</p>
-    </div>
+{% block body_class %}
+min-h-screen bg-white font-sans text-egeu-900 antialiased
+{% endblock %}
 
-    <div class="login-direita">
-        <div class="login-caixa">
-            <p class="login-rotulo">{{ usuario.empresa.nome|upper }}</p>
-            <h1>Finalize sua conta</h1>
-            <p class="login-subtitulo">
-                Olá, {{ usuario.nome }}! Defina sua senha para acessar o Hermes Desk
-                com o e-mail <strong>{{ usuario.email }}</strong>.
+{% block estrutura %}
+
+<main class="grid min-h-screen grid-cols-1 lg:grid-cols-2">
+
+    <section class="relative flex min-h-[280px] flex-col items-center justify-center overflow-hidden bg-egeu-900 px-8 py-12 text-center lg:min-h-screen lg:px-16">
+
+        <div class="absolute -left-32 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
+        <div class="absolute -left-20 -top-20 h-72 w-72 rounded-full border border-white/10"></div>
+        <div class="absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full border border-ouro-400/20"></div>
+        <div class="absolute -bottom-28 -right-20 h-80 w-80 rounded-full border border-ouro-400/20"></div>
+
+        <div class="login-marca relative z-10 flex flex-col items-center">
+            <img
+                src="{% static 'img/logo-branca.png' %}"
+                alt="Hermes Desk"
+                class="login-logo mb-8 w-56 max-w-full object-contain"
+            >
+
+            <p class="login-produto max-w-sm text-sm leading-relaxed tracking-wide text-white/75 sm:text-base">
+                Atendimento ágil do <strong class="font-semibold text-ouro-300">chamado à solução</strong>
             </p>
+        </div>
 
-            <form method="post" class="form-login">
+        <p class="login-copy absolute bottom-8 z-10 text-xs tracking-wider text-white/40">
+            © 2026 Hermes Desk
+        </p>
+    </section>
+
+    <section class="login-direita flex items-center justify-center bg-marmore-100 px-6 py-12 sm:px-10 lg:px-16">
+
+        <div class="login-caixa w-full max-w-md rounded-2xl border border-marmore-200 bg-white p-7 shadow-xl shadow-egeu-900/5 sm:p-10">
+
+            <div class="mb-8">
+                <div class="mb-5 h-1 w-14 rounded-full bg-ouro-500"></div>
+
+                <p class="login-rotulo mb-3 text-xs font-bold uppercase tracking-[0.2em] text-ouro-600">
+                    {{ usuario.empresa.nome|upper }}
+                </p>
+
+                <h1 class="font-display text-3xl font-semibold leading-tight text-egeu-900 sm:text-4xl">
+                    Finalize sua conta
+                </h1>
+
+                <p class="login-subtitulo mt-4 text-sm leading-7 text-marmore-600">
+                    Olá, {{ usuario.nome }}! Defina sua senha para acessar o Hermes Desk
+                    com o e-mail <strong class="break-all font-semibold text-egeu-800">{{ usuario.email }}</strong>.
+                </p>
+            </div>
+
+            <form method="post" class="form-login space-y-5">
                 {% csrf_token %}
                 {{ form.as_p }}
-                <button type="submit" class="login-botao">Finalizar conta</button>
-            </form>
-        </div>
-    </div>
-</body>
 
-</html>
+                <button
+                    type="submit"
+                    class="login-botao mt-3 flex w-full items-center justify-center rounded-xl bg-egeu-900 px-6 py-4 text-sm font-bold tracking-wide text-white shadow-lg shadow-egeu-900/15 transition duration-200 hover:bg-egeu-800 focus:outline-none focus:ring-4 focus:ring-ouro-400/30"
+                >
+                    Finalizar conta
+                </button>
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}
