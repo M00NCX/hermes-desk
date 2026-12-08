@@ -24,6 +24,7 @@ urlpatterns = [
     path('', include('apps.contas.urls')),
     path('chamados/', include('apps.chamados.urls')),
     path("notificacoes/", include("apps.notificacoes.urls")),
+    path('accounts/', include('allauth.urls')), 
 ]
 
 # Esse trecho faz o Django abrir os arquivos enviados nos anexos enquanto estamos desenvolvendo
