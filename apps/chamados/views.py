@@ -236,7 +236,7 @@ def lista_servicos(request):
 
     servicos = Servico.objects.filter(setor__empresa=request.user.empresa).select_related('setor').order_by('setor__nome', 'nome')
 
-    paginator = Paginator(servicos, 10)
+    paginator = Paginator(servicos, 8)
     pagina = request.GET.get("page")
     servicos_pagina = paginator.get_page(pagina)
 
