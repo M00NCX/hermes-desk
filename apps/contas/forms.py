@@ -57,3 +57,8 @@ class SetorForm(forms.ModelForm):
     class Meta:
         model = Setor
         fields = ['nome']
+
+class PerfilForm(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = ['nome', 'telefone']

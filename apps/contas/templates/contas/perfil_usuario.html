@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meu perfil{% endblock %}
+
+{% block conteudo %}
+<div class="mx-auto max-w-2xl">
+  <h1 class="font-display text-3xl font-semibold text-egeu-900">Meu perfil</h1>
+
+  <div class="mt-6 space-y-2 rounded-lg border border-marmore-200 bg-white p-6 text-sm">
+    <p><strong>E-mail:</strong> {{ user.email }}</p>
+    <p><strong>Tipo:</strong> {{ user.get_tipo_display }}</p>
+    {% if user.empresa %}
+      <p><strong>Empresa:</strong> {{ user.empresa.nome }}</p>
+    {% endif %}
+    {% if user.setor %}
+      <p><strong>Setor:</strong> {{ user.setor.nome }}</p>
+    {% endif %}
+  </div>
+
+  <div class="mt-6 rounded-lg border border-marmore-200 bg-white p-6">
+    <form method="post"
+      class="[&_p]:mb-4 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-marmore-200 [&_input]:bg-marmore-100 [&_input]:px-3.5 [&_input]:py-2.5">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit"
+        class="mt-2 w-full rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-egeu-800">
+        Salvar
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from .models import Usuario, Setor
-from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarContaForm, SetorForm
+from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarContaForm, SetorForm, PerfilForm
 from .emails import enviar_convite
 from apps.chamados.models import chamados_do_usuario
 from django.db.models import ProtectedError
@@ -295,3 +295,18 @@ def excluir_setor(request, pk):
             )
         return redirect('lista_setores')
     return redirect('lista_setores')
+
+
+# área para o usuário editar seu perfil (o email está dando problema, não pode ser editado)
+@never_cache
+@login_required
+def perfil_usuario(request):
+    if request.method == 'POST':
+        form = PerfilForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Perfil atualizado com sucesso!')
+            return redirect('perfil_usuario')
+    else:
+        form = PerfilForm(instance=request.user)
+    return render(request, 'contas/perfil_usuario.html', {'form': form})
