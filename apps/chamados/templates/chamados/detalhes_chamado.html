@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block titulo %}{{ chamado.titulo }}{% endblock %}
 
@@ -9,15 +10,18 @@
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div class="min-w-0">
             <h1 class="font-display text-3xl font-semibold text-egeu-900">
-                {{ chamado.titulo }}
+                #{{ chamado.id }} · {{ chamado.titulo }}
             </h1>
 
             <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-marmore-600">
-                <span class="inline-flex items-center rounded-full bg-ouro-500/10 px-3 py-1 text-xs font-semibold text-ouro-700">
+                <span class="badge badge-{{ chamado.status|lower }} inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold
+                    {% if chamado.status == 'ABERTO' %}border-ouro-500/40 bg-ouro-300/25 text-ouro-600
+                    {% elif chamado.status == 'EM_ANDAMENTO' %}border-egeu-800/30 bg-egeu-900/10 text-egeu-800
+                    {% else %}border-marmore-200 bg-marmore-100 text-marmore-500{% endif %}">
                     {{ chamado.get_status_display }}
                 </span>
                 <span class="text-marmore-400">·</span>
-                <span>{{ chamado.get_prioridade_display }}</span>
+                <span>Prioridade {{ chamado.get_prioridade_display }}</span>
             </p>
         </div>
 
@@ -27,28 +31,63 @@
         </a>
     </div>
 
-    
-    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
-        <div class="border-b border-marmore-200 pb-5">
-            <p class="whitespace-pre-line text-sm leading-relaxed text-marmore-700">
-                {{ chamado.descricao }}
-            </p>
-        </div>
+    {% if pode_aceitar %}
+    <div class="rounded-xl border border-ouro-500/30 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Novo chamado
+        </h2>
 
-        <div class="grid grid-cols-1 gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+        <p class="mt-2 text-sm leading-relaxed text-marmore-600">
+            Este chamado chegou para você. Aceite para começar o atendimento.
+        </p>
+
+        <form method="post" action="{% url 'aceitar_chamado' chamado.id %}" class="mt-5">
+            {% csrf_token %}
+            <button type="submit"
+                    class="rounded-md bg-egeu-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
+                Aceitar chamado
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Destino
+        </h2>
+
+        <div class="mt-5 grid grid-cols-1 gap-5 border-t border-marmore-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Setor</p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_setor_display }}</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.setor.nome }}</p>
             </div>
 
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Funcionário</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.responsavel.nome|default:"-" }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Serviço</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.servico.nome }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Solicitante</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.solicitante.nome }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Detalhes
+        </h2>
+
+        <div class="mt-5 grid grid-cols-1 gap-5 border-t border-marmore-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Tipo</p>
                 <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_tipo_display }}</p>
-            </div>
-
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Status</p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_status_display }}</p>
             </div>
 
             <div>
@@ -58,22 +97,42 @@
 
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Prazo</p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.prazo }}</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.prazo|naturalday }}</p>
             </div>
 
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Solicitante</p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.solicitante.nome }}</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Aberto em</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.data_abertura|naturaltime }}</p>
             </div>
+        </div>
 
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Empresa</p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.empresa.nome }}</p>
-            </div>
+        <div class="mt-5 border-t border-marmore-200 pt-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Descrição</p>
+            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-marmore-700">{{ chamado.descricao }}</p>
         </div>
     </div>
 
-   
+    {% if pode_atualizar %}
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Atualizar status
+        </h2>
+
+        <form method="post"
+              action="{% url 'atualizar_chamado' chamado.id %}"
+              class="mt-5 space-y-4 border-t border-marmore-200 pt-5 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-marmore-300 [&_select]:bg-white [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select]:outline-none [&_select]:focus:border-ouro-500 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm">
+
+            {% csrf_token %}
+            {{ form_status.as_p }}
+
+            <button type="submit"
+                    class="rounded-md bg-egeu-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
+                Atualizar
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
     <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
         <h2 class="font-display text-xl font-semibold text-egeu-900">
             Mensagens
@@ -82,9 +141,16 @@
         <div class="mt-5 space-y-3">
             {% for mensagem in mensagens %}
                 <div class="rounded-lg border border-marmore-200 bg-marmore-100/60 p-4">
-                    <strong class="text-sm font-semibold text-egeu-900">
-                        {{ mensagem.autor.nome }}
-                    </strong>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <strong class="text-sm font-semibold text-egeu-900">
+                            {{ mensagem.autor.nome }}
+                        </strong>
+
+                        <span class="text-xs text-marmore-500">
+                            {{ mensagem.data_horario|naturaltime }}
+                        </span>
+                    </div>
+
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-marmore-700">
                         {{ mensagem.mensagem }}
                     </p>
@@ -112,7 +178,6 @@
         {% endif %}
     </div>
 
-  
     <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
         <h2 class="font-display text-xl font-semibold text-egeu-900">
             Anexos
@@ -123,11 +188,11 @@
                 <div class="flex flex-col justify-between gap-2 rounded-lg border border-marmore-200 bg-marmore-100/60 p-4 sm:flex-row sm:items-center">
                     <a href="{% url 'baixar_anexo' anexo.id %}"
                        class="break-all text-sm font-medium text-egeu-900 underline decoration-ouro-500 underline-offset-4 transition hover:text-ouro-700">
-                        {{ anexo.arquivo.name }}
+                        {{ anexo.nome_arquivo }}
                     </a>
 
                     <span class="text-xs text-marmore-500">
-                        {{ anexo.enviado_por.email }}
+                        {{ anexo.enviado_por.nome }} · {{ anexo.data_envio|naturaltime }}
                     </span>
                 </div>
             {% empty %}
@@ -154,28 +219,6 @@
         {% endif %}
     </div>
 
-    {% if user.tipo == "ADMIN" or user == chamado.responsavel or not chamado.responsavel %}
-        <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 class="font-display text-xl font-semibold text-egeu-900">
-                Atualizar chamado
-            </h2>
-
-            <form method="post"
-                  action="{% url 'atualizar_chamado' chamado.id %}"
-                  class="mt-5 space-y-4 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-marmore-300 [&_select]:bg-white [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select]:outline-none [&_select]:focus:border-ouro-500 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm">
-
-                {% csrf_token %}
-                {{ form_status.as_p }}
-
-                <button type="submit"
-                        class="rounded-md bg-egeu-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
-                    Atualizar
-                </button>
-            </form>
-        </div>
-    {% endif %}
-
-  
     <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
         <h2 class="font-display text-xl font-semibold text-egeu-900">
             Histórico de atualizações
@@ -188,13 +231,14 @@
                         <strong class="text-sm font-semibold text-egeu-900">
                             {{ item.usuario.nome }}
                         </strong>
+
                         <span class="text-xs text-marmore-500">
-                            {{ item.data }}
+                            {{ item.data|naturaltime }}
                         </span>
                     </div>
 
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-marmore-700">
-                        {{ item.descricao }}.
+                        {{ item.descricao }}
                     </p>
                 </div>
             {% empty %}
