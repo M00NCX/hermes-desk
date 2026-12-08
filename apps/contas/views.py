@@ -1,4 +1,4 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, views as auth_views
 from django.contrib.auth.tokens import default_token_generator
 from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -37,6 +37,64 @@ def logout_view(request):
         messages.success(request, "Logout realizado.")
     return redirect("login")
 
+
+# Toda a presepada pra redefinir a senha fica nesses 4 defs
+
+def redefinir_senha(request):
+
+    redefinicao = auth_views.PasswordResetView.as_view(
+        template_name='contas/redefinicao-de-senha/redefinir_senha.html',
+        email_template_name='contas/redefinicao-de-senha/email_redefinicao.txt',
+        subject_template_name='contas/redefinicao-de-senha/email_redefinicao_assunto.txt',
+        success_url='/redefinir-senha/enviada/'
+    )
+
+    return redefinicao(request)
+
+
+def redefinir_senha_enviada(request):
+
+    enviado = auth_views.PasswordResetDoneView.as_view(
+        template_name='contas/redefinicao-de-senha/resultado.html',
+        extra_context={
+            'titulo': 'Verifique seu e-mail',
+            'mensagem': (
+                'Se existir uma conta associada ao endereço informado, '
+                'você receberá um e-mail com as instruções para redefinir sua senha.'
+            )
+        }
+    )
+
+    return enviado(request)
+
+
+def nova_senha(request, uidb64, token):
+
+    nova_senha = auth_views.PasswordResetConfirmView.as_view(
+        template_name='contas/redefinicao-de-senha/nova_senha.html',
+        success_url='/redefinir-senha/sucesso/'
+    )
+
+# ATENÇÃO: O bendito terminal quebra o token! Copie o link inteiro até a última barra e apague o espaço e o = que ficará entre as duas partes dele.
+    return nova_senha(request, uidb64=uidb64, token=token) 
+
+
+def senha_redefinida(request):
+
+    redefinida = auth_views.PasswordResetCompleteView.as_view(
+        template_name='contas/redefinicao-de-senha/resultado.html',
+        extra_context={
+            'titulo': 'Senha redefinida!',
+            'mensagem': (
+                'Sua senha foi alterada com sucesso. '
+                'Agora você já pode acessar sua conta.'
+            )
+        }
+    )
+
+    return redefinida(request)
+
+
 @login_required
 def inicio_view(request):
     chamados = chamados_do_usuario(request.user)
@@ -70,7 +128,7 @@ def finalizar_conta(request, uidb64, token):
     return render(request, "contas/finalizar_conta.html", {"form": form, "usuario": usuario})
 
 
-# ---------- Área de gerenciamento da empresa ----------
+# Área de gerenciamento da empresa
 
 def checar_empresa(usuario):
     if not usuario.is_empresa:

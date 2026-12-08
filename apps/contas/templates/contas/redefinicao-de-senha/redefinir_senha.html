@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar senha — Hermes Desk</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="pagina-login">
+
+    <div class="login-esquerda">
+        <div class="login-marca">
+            <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
+            <p class="login-produto">Atendimento ágil do <strong>chamado à solução</strong></p>
+        </div>
+        <p class="login-copy">© 2026 Hermes Desk</p>
+    </div>
+
+    <div class="login-direita">
+        <div class="login-caixa">
+
+            <p class="login-rotulo">RECUPERAÇÃO DE ACESSO</p>
+
+            <h1>Esqueceu sua senha?</h1>
+
+            <p class="login-subtitulo">
+                Informe seu e-mail cadastrado para receber um link de redefinição de senha.
+            </p>
+
+            {% for message in messages %}
+            <p class="alerta alerta-{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <label for="id_email">E-mail</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    id="id_email"
+                    required
+                    autofocus
+                    autocomplete="email"
+                >
+
+                {% for erro in form.email.errors %}
+                <p class="alerta alerta-error">{{ erro }}</p>
+                {% endfor %}
+
+                <button type="submit" class="login-botao">
+                    Enviar link de recuperação
+                </button>
+            </form>
+
+            <p class="login-subtitulo">
+                Lembrou sua senha?
+                <a href="{% url 'login' %}">Voltar ao login</a>
+            </p>
+
+        </div>
+    </div>
+
+</body>
+</html>

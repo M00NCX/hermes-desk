@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} — Hermes Desk</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="pagina-login">
+
+    <div class="login-esquerda">
+        <div class="login-marca">
+            <img src="{% static 'img/logo-branca.png' %}" alt="Hermes Desk" class="login-logo">
+            <p class="login-produto">Atendimento ágil do <strong>chamado à solução</strong></p>
+        </div>
+        <p class="login-copy">© 2026 Hermes Desk</p>
+    </div>
+
+    <div class="login-direita">
+        <div class="login-caixa">
+
+            <p class="login-rotulo">HERMES DESK</p>
+
+            <h1>{{ titulo }}</h1>
+
+            <p class="login-subtitulo">
+                {{ mensagem }}
+            </p>
+
+            <a href="{% url 'login' %}" class="login-botao">
+                Voltar ao login
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>

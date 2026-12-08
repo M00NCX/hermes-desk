@@ -1,0 +1,11 @@
+Olá, {{ user.nome }}!
+
+Recebemos uma solicitação para redefinir a senha da sua conta no Hermes Desk.
+
+Para cadastrar uma nova senha, acesse o link abaixo:
+
+{{ protocol }}://{{ domain }}{% url 'nova_senha' uidb64=uid token=token %}
+
+Se você não solicitou essa alteração, basta ignorar este e-mail. Sua senha atual continuará funcionando.
+
+Equipe Hermes Desk
