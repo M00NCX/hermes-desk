@@ -70,31 +70,6 @@
   {% endif %}
 </div>
 
-<div
-  class="painel-info mt-8 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm"
->
-  <h2
-    class="border-b border-marmore-200 pb-3 font-display text-lg font-semibold text-egeu-900"
-  >
-    Sua conta
-  </h2>
-  <div class="mt-4 space-y-2 text-sm text-marmore-600">
-    <p>
-      <strong class="font-medium text-egeu-900">Nome:</strong> {{ user.nome }}
-    </p>
-    <p>
-      <strong class="font-medium text-egeu-900">Tipo:</strong> {{ user.tipo }}
-    </p>
-    <p>
-      <strong class="font-medium text-egeu-900">Empresa:</strong> {{
-      user.empresa }}
-    </p>
-    <p>
-      <strong class="font-medium text-egeu-900">E-mail:</strong> {{ user.email
-      }}
-    </p>
-  </div>
-</div>
 {% else %}
 <div
   class="rounded-lg border border-marmore-200 bg-marmore-100 p-6 text-center"
