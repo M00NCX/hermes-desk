@@ -34,3 +34,16 @@ def notificacoes_nao_lidas(request):
     if request.user.is_authenticated:
         return {"notificacoes_nao_lidas": request.user.notificacoes.filter(lida=False).count()}
     return {}
+
+@login_required
+def marcar_como_lida(request, notificacao_id):
+    if request.method == "POST":
+        nota = get_object_or_404(
+            Notificacao,
+            id=notificacao_id,
+            usuario=request.user
+        )
+        nota.lida = True
+        nota.save(update_fields=["lida"])
+
+    return redirect("lista_notificacoes")
