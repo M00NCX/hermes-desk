@@ -12,11 +12,12 @@ from django.db.models import ProtectedError
 from django.core.paginator import Paginator
 import logging
 import os
+from django.views.decorators.cache import never_cache
 
 logger = logging.getLogger(__name__)
 
 # Create your views here.
-
+@never_cache
 @login_required
 def lista_chamados(request):
     chamados = chamados_do_usuario(request.user).select_related("responsavel", "solicitante")
@@ -44,7 +45,7 @@ def lista_chamados(request):
         'status_choices': Chamado.Status.choices,
         'hoje': timezone.localdate(),
     })
-
+@never_cache
 @login_required
 def criar_chamado(request):
     if request.user.empresa is None:
@@ -75,6 +76,8 @@ def criar_chamado(request):
 
 
 # Adicionei uma função para aceitar o chamado, evitando que ele já seja criado como novo e já aberto
+
+@never_cache
 @login_required
 def aceitar_chamado(request, chamado_id):
     chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
@@ -100,6 +103,7 @@ def aceitar_chamado(request, chamado_id):
     return redirect("detalhes_chamado", chamado_id=chamado.id)
 
 
+@never_cache
 @login_required
 def detalhes_chamado(request, chamado_id):
     chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
@@ -116,6 +120,7 @@ def detalhes_chamado(request, chamado_id):
     })
 
 # Só o funcionário que recebeu o chamado atualiza o status
+@never_cache
 @login_required
 def atualizar_chamado(request, chamado_id):
     chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
@@ -131,6 +136,7 @@ def atualizar_chamado(request, chamado_id):
         messages.success(request, "Status atualizado.")
     return redirect("detalhes_chamado", chamado_id=chamado.id)
 
+@never_cache
 @login_required
 def criar_mensagem(request, chamado_id):
     chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
@@ -150,6 +156,7 @@ def criar_mensagem(request, chamado_id):
             messages.error(request, "Escreva uma mensagem para enviar.")
     return redirect("detalhes_chamado", chamado_id=chamado.id)
 
+@never_cache
 @login_required
 def criar_anexo(request, chamado_id):
     chamado = get_object_or_404(chamados_do_usuario(request.user), id=chamado_id)
@@ -170,6 +177,7 @@ def criar_anexo(request, chamado_id):
             messages.error(request, "Erro ao enviar arquivo.")
     return redirect("detalhes_chamado", chamado_id=chamado.id)
 
+@never_cache
 @login_required
 def baixar_anexo(request, anexo_id):
     # O anexo só é baixado por quem pode ver o chamado dele
@@ -219,7 +227,7 @@ def enviar_email_novo_chamado(request, chamado):
         fail_silently=True,
     )
 
-
+@never_cache
 @login_required
 def lista_servicos(request):
 
@@ -235,7 +243,7 @@ def lista_servicos(request):
 
     return render(request,'chamados/lista_servicos.html',{'servicos': servicos_pagina})
 
-
+@never_cache
 @login_required
 def criar_servico(request):
 
@@ -256,6 +264,7 @@ def criar_servico(request):
 
     return render(request,'chamados/form_servico.html',{'form': form})
 
+@never_cache
 @login_required
 def editar_servico(request, pk):
 
@@ -293,6 +302,7 @@ def editar_servico(request, pk):
 
 #     return render(request, 'chamados/lista_servicos.html', {'servico': servico})
 
+@never_cache
 @login_required
 def excluir_servico(request, pk):
     if not request.user.is_empresa:

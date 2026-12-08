@@ -1,6 +1,11 @@
-{% extends "base.html" %} {% block titulo %}Notificações{% endblock %}
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block titulo %}Notificações{% endblock %}
+
 {% block conteudo %}
 <div class="mx-auto max-w-3xl">
+
   <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">
     Central de Avisos
   </p>
@@ -9,12 +14,18 @@
     Notificações
   </h1>
 
+  <p class="mt-1 text-sm text-marmore-600">
+    Avisos sobre os seus chamados.
+  </p>
+
+  {% if notificacoes_nao_lidas %}
   <form
     method="post"
     action="{% url 'marcar_todas_lidas' %}"
     class="mt-4 flex justify-end"
   >
     {% csrf_token %}
+
     <button
       type="submit"
       class="rounded-md border border-marmore-300 bg-white px-4 py-2 text-xs font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-marmore-100 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2"
@@ -22,67 +33,122 @@
       Marcar todas como lidas
     </button>
   </form>
+  {% endif %}
 
   <div class="mt-6 space-y-3">
+
     {% for nota in notas %}
+
     <div
-      class="relative flex flex-col justify-between gap-4 rounded-lg border p-4 transition sm:flex-row sm:items-center {% if not nota.lida %} border-ouro-500/60 bg-marmore-100 shadow-sm {% else %} border-marmore-200 bg-white opacity-75 {% endif %}"
+      class="relative flex flex-col justify-between gap-4 rounded-lg border p-4 transition sm:flex-row sm:items-center
+      {% if not nota.lida %}
+        border-ouro-500/60 bg-marmore-100 shadow-sm
+      {% else %}
+        border-marmore-200 bg-white opacity-75
+      {% endif %}"
     >
+
       <div class="flex min-w-0 flex-1 items-start gap-3">
+
         {% if not nota.lida %}
         <span
           class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-ouro-500 shadow-[0_0_8px_rgba(197,157,75,0.45)]"
         ></span>
         {% endif %}
 
-        <a
-          href="{% url 'abrir_notificacao' nota.id %}"
-          class="min-w-0 flex-1 text-sm leading-relaxed transition hover:text-ouro-700 {% if not nota.lida %} font-medium text-egeu-900 {% else %} text-marmore-600 {% endif %}"
-        >
-          {{ nota.mensagem }}
-        </a>
+        <div class="min-w-0 flex-1">
+
+          <a
+            href="{% url 'abrir_notificacao' nota.id %}"
+            class="block text-sm leading-relaxed transition hover:text-ouro-700
+            {% if not nota.lida %}
+              font-medium text-egeu-900
+            {% else %}
+              text-marmore-600
+            {% endif %}"
+          >
+            {{ nota.mensagem }}
+          </a>
+
+          <p class="mt-1 text-xs text-marmore-500">
+            Chamado #{{ nota.chamado_id }} · {{ nota.data|naturaltime }}
+          </p>
+
+        </div>
       </div>
 
-      {% if not nota.lida %}
-      <form
-        method="post"
-        action="{% url 'marcar_como_lida' nota.id %}"
-        class="shrink-0"
-      >
-        {% csrf_token %}
-        <button
-          type="submit"
-          class="rounded-md bg-egeu-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-1"
+      <div class="flex shrink-0 items-center gap-2">
+
+        {% if not nota.lida %}
+
+        <span
+          class="rounded-full border border-ouro-500/40 bg-white px-2.5 py-1 text-xs font-semibold text-ouro-600"
         >
-          Marcar como lida
-        </button>
-      </form>
-      {% endif %}
+          Nova
+        </span>
+
+        <form
+          method="post"
+          action="{% url 'marcar_como_lida' nota.id %}"
+        >
+          {% csrf_token %}
+
+          <button
+            type="submit"
+            class="rounded-md bg-egeu-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-1"
+          >
+            Marcar como lida
+          </button>
+        </form>
+
+        {% endif %}
+
+      </div>
     </div>
+
     {% empty %}
+
     <div
       class="rounded-lg border border-marmore-200 bg-marmore-100 p-8 text-center"
     >
-      <p class="text-sm text-marmore-600">Nenhuma notificação.</p>
+      <p class="text-sm text-marmore-600">
+        Nenhuma notificação.
+      </p>
     </div>
+
     {% endfor %}
+
   </div>
+
   {% if notas.paginator.num_pages > 1 %}
-<div class="filtros">
+
+  <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+
     {% if notas.has_previous %}
-    <a class="botao-secundario" href="?page={{ notas.previous_page_number }}">
-        Anterior
+    <a
+      class="rounded-md border border-marmore-200 bg-white px-4 py-2 text-xs font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-marmore-100"
+      href="?page={{ notas.previous_page_number }}"
+    >
+      Anterior
     </a>
     {% endif %}
 
-    <span>Página {{ notas.number }} de {{ notas.paginator.num_pages }}</span>
+    <span class="text-xs font-medium text-marmore-600">
+      Página {{ notas.number }} de {{ notas.paginator.num_pages }}
+    </span>
 
     {% if notas.has_next %}
-    <a class="botao-secundario" href="?page={{ notas.next_page_number }}">
-        Próxima
+    <a
+      class="rounded-md border border-marmore-200 bg-white px-4 py-2 text-xs font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-marmore-100"
+      href="?page={{ notas.next_page_number }}"
+    >
+      Próxima
     </a>
     {% endif %}
-</div>
-{% endif %}
+
+  </div>
+
+  {% endif %}
+
 </div>
 {% endblock %}

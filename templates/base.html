@@ -1,4 +1,3 @@
-
 {% load static %}
 <!doctype html>
 <html lang="pt-br">
@@ -78,9 +77,16 @@
               alt="Hermes Desk"
               class="menu-logo max-w-[140px]"
             />
+
+            {% if user.empresa %}
+            <p class="menu-empresa mt-3 text-xs font-medium text-marmore-400">
+              {{ user.empresa.nome }}
+            </p>
+            {% endif %}
           </div>
 
           <nav class="menu-links flex flex-col space-y-1 px-3 py-5">
+
             <a
               href="{% url 'inicio' %}"
               class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
@@ -97,12 +103,55 @@
 
             <a
               href="{% url 'lista_notificacoes' %}"
-              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+              class="flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
             >
-              Notificações
+              <span>Notificações</span>
+
+              {% if notificacoes_nao_lidas %}
+              <span class="menu-contador flex min-h-5 min-w-5 items-center justify-center rounded-full bg-ouro-500 px-1.5 text-xs font-bold text-egeu-900">
+                {{ notificacoes_nao_lidas }}
+              </span>
+              {% endif %}
             </a>
 
+            {% if user.is_empresa %}
+
+            <a
+              href="{% url 'lista_funcionarios' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Funcionários
+            </a>
+
+            <a
+              href="{% url 'lista_setores' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Setores
+            </a>
+
+            <a
+              href="{% url 'lista_servicos' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Serviços
+            </a>
+
+            {% endif %}
+
+            {% if user.is_staff %}
+
+            <a
+              href="{% url 'admin:index' %}"
+              class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
+            >
+              Django Admin
+            </a>
+
+            {% endif %}
+
             {% if user.tipo == "ADMIN" %}
+
             <a
               href="{% url 'criar_funcionario' %}"
               class="rounded-md px-3 py-2.5 text-sm font-medium text-marmore-200 transition hover:bg-egeu-800 hover:text-ouro-300"
@@ -110,18 +159,22 @@
               Criar usuário
             </a>
 
-
             {% endif %}
+
           </nav>
         </div>
 
         <div class="menu-rodape relative border-t border-white/10 px-6 py-5">
+
           <p class="menu-usuario text-sm font-semibold text-white">
             {{ user.nome }}
           </p>
 
           <p class="menu-info mt-0.5 text-xs text-ouro-300">
-            {{ user.tipo }} · {{ user.empresa }}
+            {{ user.get_tipo_display }}
+            {% if user.setor %}
+              · {{ user.setor.nome }}
+            {% endif %}
           </p>
 
           <form method="post" action="{% url 'logout' %}" class="mt-4">
@@ -142,14 +195,26 @@
       <main
         class="{% if user.is_authenticated %}area-principal flex-1 bg-white p-6 md:p-10{% else %}conteudo mx-auto max-w-5xl p-6{% endif %}"
       >
+
         {% if messages %}
         <div class="mb-6 space-y-2">
           {% for message in messages %}
+
           <p
-            class="rounded-md border-l-4 border-ouro-500 bg-marmore-100 px-4 py-3 text-sm text-egeu-900 shadow-sm"
+            class="rounded-md border-l-4 px-4 py-3 text-sm shadow-sm
+            {% if message.tags == 'success' %}
+              border-green-600 bg-green-50 text-green-800
+            {% elif message.tags == 'error' %}
+              border-red-600 bg-red-50 text-red-800
+            {% elif message.tags == 'warning' %}
+              border-ouro-500 bg-amber-50 text-egeu-900
+            {% else %}
+              border-ouro-500 bg-marmore-100 text-egeu-900
+            {% endif %}"
           >
             {{ message }}
           </p>
+
           {% endfor %}
         </div>
         {% endif %}
