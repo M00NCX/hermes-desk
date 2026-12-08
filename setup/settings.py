@@ -226,6 +226,7 @@ ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
 # Login social com Google
 SOCIALACCOUNT_ADAPTER = "apps.contas.adapters.HermesSocialAccountAdapter"
+ACCOUNT_ADAPTER = "apps.contas.adapters.HermesAccountAdapter"
 SOCIALACCOUNT_AUTO_SIGNUP = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
