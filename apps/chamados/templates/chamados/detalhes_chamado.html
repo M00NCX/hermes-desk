@@ -1,94 +1,211 @@
+```django
 {% extends "base.html" %}
 
 {% block titulo %}{{ chamado.titulo }}{% endblock %}
 
 {% block conteudo %}
-<div class="pagina-topo">
-    <div>
-        <h1>{{ chamado.titulo }}</h1>
-        <p class="dashboard-subtitulo">
-            <span class="badge badge-{{ chamado.status|lower }}">{{ chamado.get_status_display }}</span>
-            · {{ chamado.get_prioridade_display }}
-        </p>
+<div class="mx-auto max-w-5xl space-y-6">
+
+    
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div class="min-w-0">
+            <h1 class="font-display text-3xl font-semibold text-egeu-900">
+                {{ chamado.titulo }}
+            </h1>
+
+            <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-marmore-600">
+                <span class="inline-flex items-center rounded-full bg-ouro-500/10 px-3 py-1 text-xs font-semibold text-ouro-700">
+                    {{ chamado.get_status_display }}
+                </span>
+                <span class="text-marmore-400">·</span>
+                <span>{{ chamado.get_prioridade_display }}</span>
+            </p>
+        </div>
+
+        <a href="{% url 'lista_chamados' %}"
+           class="inline-flex shrink-0 items-center justify-center rounded-md border border-marmore-300 bg-white px-4 py-2 text-sm font-semibold text-egeu-900 transition hover:border-egeu-700 hover:bg-marmore-100">
+            Voltar
+        </a>
     </div>
-    <a href="{% url 'lista_chamados' %}" class="botao-secundario">Voltar</a>
-</div>
 
-<div class="painel">
-    <p class="descricao">{{ chamado.descricao }}</p>
+    
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="border-b border-marmore-200 pb-5">
+            <p class="whitespace-pre-line text-sm leading-relaxed text-marmore-700">
+                {{ chamado.descricao }}
+            </p>
+        </div>
 
-    <div class="info-grid">
-        <p><strong>Setor:</strong> {{ chamado.get_setor_display }}</p>
-        <p><strong>Tipo:</strong> {{ chamado.get_tipo_display }}</p>
-        <p><strong>Status:</strong> {{ chamado.get_status_display }}</p>
-        <p><strong>Prioridade:</strong> {{ chamado.get_prioridade_display }}</p>
-        <p><strong>Prazo:</strong> {{ chamado.prazo }}</p>
-        <p><strong>Solicitante:</strong> {{ chamado.solicitante.nome }}</p>
-        <p><strong>Empresa:</strong> {{ chamado.empresa.nome }}</p>
+        <div class="grid grid-cols-1 gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Setor</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_setor_display }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Tipo</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_tipo_display }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Status</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_status_display }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Prioridade</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.get_prioridade_display }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Prazo</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.prazo }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Solicitante</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.solicitante.nome }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Empresa</p>
+                <p class="mt-1 text-sm font-medium text-egeu-900">{{ chamado.empresa.nome }}</p>
+            </div>
+        </div>
     </div>
-</div>
 
-<div class="painel">
-    <h2>Mensagens</h2>
-    {% for mensagem in mensagens %}
-    <div class="lista-item">
-        <strong>{{ mensagem.autor.nome }}</strong>
-        <p>{{ mensagem.mensagem }}</p>
+   
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Mensagens
+        </h2>
+
+        <div class="mt-5 space-y-3">
+            {% for mensagem in mensagens %}
+                <div class="rounded-lg border border-marmore-200 bg-marmore-100/60 p-4">
+                    <strong class="text-sm font-semibold text-egeu-900">
+                        {{ mensagem.autor.nome }}
+                    </strong>
+                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-marmore-700">
+                        {{ mensagem.mensagem }}
+                    </p>
+                </div>
+            {% empty %}
+                <p class="rounded-lg bg-marmore-100 p-5 text-center text-sm text-marmore-600">
+                    Nenhuma mensagem.
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if chamado.status != "ARQUIVADO" %}
+            <form method="post"
+                  action="{% url 'criar_mensagem' chamado.id %}"
+                  class="mt-5 space-y-4 border-t border-marmore-200 pt-5 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-marmore-300 [&_textarea]:bg-white [&_textarea]:px-3 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:text-egeu-900 [&_textarea]:outline-none [&_textarea]:transition [&_textarea]:focus:border-ouro-500 [&_textarea]:focus:ring-2 [&_textarea]:focus:ring-ouro-500/20 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:px-3 [&_input]:py-2 [&_input]:text-sm">
+
+                {% csrf_token %}
+                {{ form_mensagem.as_p }}
+
+                <button type="submit"
+                        class="rounded-md bg-egeu-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
+                    Enviar
+                </button>
+            </form>
+        {% endif %}
     </div>
-    {% empty %}
-    <p class="vazio">Nenhuma mensagem.</p>
-    {% endfor %}
 
-    {% if chamado.status != "ARQUIVADO" %}
-    <form method="post" action="{% url 'criar_mensagem' chamado.id %}" class="form-interno">
-        {% csrf_token %}
-        {{ form_mensagem.as_p }}
-        <button type="submit">Enviar</button>
-    </form>
+  
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Anexos
+        </h2>
+
+        <div class="mt-5 space-y-3">
+            {% for anexo in anexos %}
+                <div class="flex flex-col justify-between gap-2 rounded-lg border border-marmore-200 bg-marmore-100/60 p-4 sm:flex-row sm:items-center">
+                    <a href="{% url 'baixar_anexo' anexo.id %}"
+                       class="break-all text-sm font-medium text-egeu-900 underline decoration-ouro-500 underline-offset-4 transition hover:text-ouro-700">
+                        {{ anexo.arquivo.name }}
+                    </a>
+
+                    <span class="text-xs text-marmore-500">
+                        {{ anexo.enviado_por.email }}
+                    </span>
+                </div>
+            {% empty %}
+                <p class="rounded-lg bg-marmore-100 p-5 text-center text-sm text-marmore-600">
+                    Nenhum anexo.
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if chamado.status != "ARQUIVADO" %}
+            <form method="post"
+                  action="{% url 'criar_anexo' chamado.id %}"
+                  enctype="multipart/form-data"
+                  class="mt-5 space-y-4 border-t border-marmore-200 pt-5 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_input]:block [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:bg-white [&_input]:px-3 [&_input]:py-2 [&_input]:text-sm [&_input]:text-marmore-700 [&_input]:file:mr-3 [&_input]:file:rounded-md [&_input]:file:border-0 [&_input]:file:bg-egeu-900 [&_input]:file:px-3 [&_input]:file:py-1.5 [&_input]:file:text-xs [&_input]:file:font-semibold [&_input]:file:text-white">
+
+                {% csrf_token %}
+                {{ form_anexo.as_p }}
+
+                <button type="submit"
+                        class="rounded-md bg-egeu-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
+                    Enviar arquivo
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if user.tipo == "ADMIN" or user == chamado.responsavel or not chamado.responsavel %}
+        <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 class="font-display text-xl font-semibold text-egeu-900">
+                Atualizar chamado
+            </h2>
+
+            <form method="post"
+                  action="{% url 'atualizar_chamado' chamado.id %}"
+                  class="mt-5 space-y-4 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-marmore-300 [&_select]:bg-white [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select]:outline-none [&_select]:focus:border-ouro-500 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm">
+
+                {% csrf_token %}
+                {{ form_status.as_p }}
+
+                <button type="submit"
+                        class="rounded-md bg-egeu-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
+                    Atualizar
+                </button>
+            </form>
+        </div>
     {% endif %}
-</div>
 
-<div class="painel">
-    <h2>Anexos</h2>
-    {% for anexo in anexos %}
-    <div class="lista-item">
-        <a href="{% url 'baixar_anexo' anexo.id %}">{{ anexo.arquivo.name }}</a>
-        <span class="chamado-meta"> — {{ anexo.enviado_por.email }}</span>
+  
+    <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 class="font-display text-xl font-semibold text-egeu-900">
+            Histórico de atualizações
+        </h2>
+
+        <div class="mt-5 space-y-3">
+            {% for item in historico %}
+                <div class="border-l-2 border-ouro-500 bg-marmore-100/60 p-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <strong class="text-sm font-semibold text-egeu-900">
+                            {{ item.usuario.nome }}
+                        </strong>
+                        <span class="text-xs text-marmore-500">
+                            {{ item.data }}
+                        </span>
+                    </div>
+
+                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-marmore-700">
+                        {{ item.descricao }}.
+                    </p>
+                </div>
+            {% empty %}
+                <p class="rounded-lg bg-marmore-100 p-5 text-center text-sm text-marmore-600">
+                    Nenhuma atualização.
+                </p>
+            {% endfor %}
+        </div>
     </div>
-    {% empty %}
-    <p class="vazio">Nenhum anexo.</p>
-    {% endfor %}
 
-    {% if chamado.status != "ARQUIVADO" %}
-    <form method="post" action="{% url 'criar_anexo' chamado.id %}" enctype="multipart/form-data" class="form-interno">
-        {% csrf_token %}
-        {{ form_anexo.as_p }}
-        <button type="submit">Enviar arquivo</button>
-    </form>
-    {% endif %}
-</div>
-
-{% if user.tipo == "ADMIN" or user == chamado.responsavel or not chamado.responsavel %}
-<div class="painel">
-    <h2>Atualizar chamado</h2>
-    <form method="post" action="{% url 'atualizar_chamado' chamado.id %}">
-        {% csrf_token %}
-        {{ form_status.as_p }}
-        <button type="submit">Atualizar</button>
-    </form>
-</div>
-{% endif %}
-
-<div class="painel">
-    <h2>Histórico de atualizações</h2>
-    {% for item in historico %}
-    <div class="lista-item">
-        <strong>{{ item.usuario.nome }}</strong>
-        <span class="chamado-meta"> [{{ item.data }}]</span>
-        <p>{{ item.descricao }}.</p>
-    </div>
-    {% empty %}
-    <p class="vazio">Nenhuma atualização.</p>
-    {% endfor %}
 </div>
 {% endblock %}
+```
