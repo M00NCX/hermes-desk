@@ -1,135 +1,98 @@
 {% extends "base.html" %}
 
-{% block titulo %}Novo chamado{% endblock %}
-
-{% block conteudo %}
-    <div class="mx-auto max-w-4xl">
-        <div class="pagina-topo flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">
-                    Atendimento
-                </p>
-
-                <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">
-                    Novo chamado
-                </h1>
-
-                <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
-                    Escolha para quem vai o chamado e depois descreva o que precisa.
-                </p>
-            </div>
-
-            <a href="{% url 'lista_chamados' %}"
-               class="botao-secundario inline-flex shrink-0 items-center justify-center rounded-md border border-marmore-300 bg-white px-4 py-2 text-sm font-semibold text-egeu-900 transition hover:border-egeu-700 hover:bg-marmore-100">
-                Voltar
-            </a>
-        </div>
-
-        <form method="post" enctype="multipart/form-data" class="mt-6 space-y-6">
-            {% csrf_token %}
-
-            <!-- Etapa 1: Destino -->
-            <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
-                <div class="mb-5 flex items-center gap-3 border-b border-marmore-200 pb-4">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ouro-500/15 text-sm font-bold text-ouro-700">
-                        1
-                    </span>
-
-                    <div>
-                        <h2 class="font-display text-xl font-semibold text-egeu-900">
-                            Destino
-                        </h2>
-                        <p class="mt-0.5 text-xs text-marmore-500">
-                            Defina o setor e o responsável pelo atendimento.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="space-y-5 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-marmore-300 [&_select]:bg-white [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select]:outline-none [&_select]:transition [&_select]:focus:border-ouro-500 [&_select]:focus:ring-2 [&_select]:focus:ring-ouro-500/20 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:bg-white [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm [&_input]:outline-none [&_input]:focus:border-ouro-500">
-
-                    {{ form.setor.as_field_group }}
-                    {{ form.responsavel.as_field_group }}
-                    {{ form.servico.as_field_group }}
-
-                </div>
-            </div>
-
-            <!-- Etapa 2: Detalhes -->
-            <div class="rounded-xl border border-marmore-200 bg-white p-5 shadow-sm sm:p-6">
-                <div class="mb-5 flex items-center gap-3 border-b border-marmore-200 pb-4">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ouro-500/15 text-sm font-bold text-ouro-700">
-                        2
-                    </span>
-
-                    <div>
-                        <h2 class="font-display text-xl font-semibold text-egeu-900">
-                            Detalhes
-                        </h2>
-                        <p class="mt-0.5 text-xs text-marmore-500">
-                            Descreva a solicitação e informe os dados necessários.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="space-y-5 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-marmore-300 [&_input]:bg-white [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-egeu-900 [&_input]:outline-none [&_input]:transition [&_input]:focus:border-ouro-500 [&_input]:focus:ring-2 [&_input]:focus:ring-ouro-500/20 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-marmore-300 [&_select]:bg-white [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-egeu-900 [&_select]:outline-none [&_select]:focus:border-ouro-500 [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-marmore-300 [&_textarea]:bg-white [&_textarea]:px-3 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:text-egeu-900 [&_textarea]:outline-none [&_textarea]:transition [&_textarea]:focus:border-ouro-500 [&_textarea]:focus:ring-2 [&_textarea]:focus:ring-ouro-500/20 [&_input[type=file]]:block [&_input[type=file]]:py-2 [&_input[type=file]]:text-marmore-700">
-
-                    {{ form.titulo.as_field_group }}
-                    {{ form.tipo.as_field_group }}
-                    {{ form.prioridade.as_field_group }}
-                    {{ form.descricao.as_field_group }}
-                    {{ form.anexos.as_field_group }}
-                    {{ form.prazo.as_field_group }}
-
-                </div>
-
-                <div class="mt-6 flex flex-col gap-3 border-t border-marmore-200 pt-5 sm:flex-row sm:items-center">
-                    <button type="submit"
-                            class="botao rounded-md bg-egeu-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2">
-                        Abrir chamado
-                    </button>
-
-                    <a href="{% url 'lista_chamados' %}"
-                       class="botao-secundario inline-flex items-center justify-center rounded-md border border-marmore-300 bg-white px-6 py-3 text-sm font-semibold text-egeu-900 transition hover:border-egeu-700 hover:bg-marmore-100">
-                        Cancelar
-                    </a>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    {{ dados_destino|json_script:"dados-destino" }}
+{% block titulo %}
+    {% if form.instance.pk %}Editar serviço{% else %}Novo serviço{% endif %}
 {% endblock %}
 
-{% block scripts %}
-<script>
-    // Ao escolher o setor, mostra só os funcionários e os serviços daquele setor
-    const dados = JSON.parse(document.getElementById("dados-destino").textContent);
-    const campoSetor = document.getElementById("id_setor");
-    const campoFuncionario = document.getElementById("id_responsavel");
-    const campoServico = document.getElementById("id_servico");
+{% block conteudo %}
 
-    function preencher(select, opcoes, textoVazio) {
-        const valorAtual = select.value;
-        select.innerHTML = "";
-        select.add(new Option(textoVazio, ""));
-        opcoes.forEach(([valor, texto]) => select.add(new Option(texto, valor)));
-        select.value = valorAtual;
-        select.disabled = opcoes.length === 0;
-    }
+<div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="font-display text-3xl font-semibold text-egeu-900">
+            {% if form.instance.pk %}
+                Editar serviço
+            {% else %}
+                Novo serviço
+            {% endif %}
+        </h1>
 
-    function atualizarDestino() {
-        const setor = campoSetor.value;
-        const usuarios = dados.usuarios[setor] || [];
+        <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
+            Configure os serviços oferecidos pela sua empresa.
+        </p>
+    </div>
 
-        preencher(campoFuncionario, usuarios,
-            !setor ? "Escolha o setor primeiro" :
-            usuarios.length ? "Escolha o funcionário" : "Nenhum funcionário neste setor");
+    <a
+        href="{% url 'lista_servicos' %}"
+        class="inline-flex items-center justify-center rounded-lg border border-marmore-200 bg-white px-5 py-3 text-sm font-semibold text-egeu-800 transition hover:border-ouro-500 hover:bg-marmore-100"
+    >
+        Voltar
+    </a>
+</div>
 
-        preencher(campoServico, setor ? dados.servicos[setor] : [],
-            setor ? "Escolha o serviço" : "Escolha o setor primeiro");
-    }
+<div class="mx-auto max-w-3xl rounded-xl border border-marmore-200 bg-white p-6 shadow-sm sm:p-8">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
 
-    campoSetor.addEventListener("change", atualizarDestino);
-    atualizarDestino();
-</script>
+        <div class="campo space-y-2">
+            <label
+                for="{{ form.setor.id_for_label }}"
+                class="block text-sm font-semibold text-egeu-900"
+            >
+                Setor
+            </label>
+
+            {{ form.setor }}
+
+            {% if form.setor.errors %}
+                <div class="erro-campo text-sm text-red-600">
+                    {{ form.setor.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="campo space-y-2">
+            <label
+                for="{{ form.nome.id_for_label }}"
+                class="block text-sm font-semibold text-egeu-900"
+            >
+                Nome do serviço
+            </label>
+
+            {{ form.nome }}
+
+            {% if form.nome.errors %}
+                <div class="erro-campo text-sm text-red-600">
+                    {{ form.nome.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="erro-campo rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="acoes-formulario flex flex-col-reverse gap-3 border-t border-marmore-200 pt-6 sm:flex-row sm:justify-end">
+            <button
+                type="submit"
+                class="rounded-lg bg-egeu-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-egeu-800 focus:outline-none focus:ring-4 focus:ring-ouro-400/30"
+            >
+                {% if form.instance.pk %}
+                    Salvar alterações
+                {% else %}
+                    Cadastrar serviço
+                {% endif %}
+            </button>
+
+            <a
+                href="{% url 'lista_servicos' %}"
+                class="inline-flex items-center justify-center rounded-lg border border-marmore-200 bg-white px-6 py-3 text-sm font-semibold text-egeu-800 transition hover:border-ouro-500 hover:bg-marmore-100"
+            >
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
 {% endblock %}

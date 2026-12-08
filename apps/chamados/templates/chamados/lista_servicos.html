@@ -3,48 +3,82 @@
 {% block titulo %}Serviços{% endblock %}
 
 {% block conteudo %}
-    <div class="pagina-topo">
-        <div>
-            <h1>Serviços</h1>
-            <p class="dashboard-subtitulo">
-                Gerencie os serviços oferecidos pelos setores da {{ user.empresa.nome }}.
-            </p>
-        </div>
 
-        <a href="{% url 'criar_servico' %}" class="botao">Novo serviço</a>
+<div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="font-display text-3xl font-semibold text-egeu-900">
+            Serviços
+        </h1>
+
+        <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
+            Gerencie os serviços oferecidos pelos setores da {{ user.empresa.nome }}.
+        </p>
     </div>
 
-    <div class="painel">
-        <table class="tabela">
-            <thead>
+    <a
+        href="{% url 'criar_servico' %}"
+        class="inline-flex items-center justify-center rounded-lg bg-egeu-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-egeu-800 focus:outline-none focus:ring-4 focus:ring-ouro-400/30"
+    >
+        Novo serviço
+    </a>
+</div>
+
+<div class="overflow-hidden rounded-xl border border-marmore-200 bg-white shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[600px] border-collapse text-left">
+            <thead class="bg-marmore-100">
                 <tr>
-                    <th>Nome do serviço</th>
-                    <th>Setor</th>
-                    <th></th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-marmore-600">
+                        Nome do serviço
+                    </th>
+
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-marmore-600">
+                        Setor
+                    </th>
+
+                    <th class="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-marmore-600">
+                    </th>
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody class="divide-y divide-marmore-200">
                 {% for servico in servicos %}
-                <tr>
-                    <td>{{ servico.nome }}</td>
-                    <td>{{ servico.setor.nome }}</td>
+                <tr class="transition hover:bg-marmore-100/70">
+                    <td class="px-6 py-4 text-sm font-semibold text-egeu-900">
+                        {{ servico.nome }}
+                    </td>
 
-                    <td class="acoes">
-                        <a href="{% url 'editar_servico' servico.id %}">Editar</a>
+                    <td class="px-6 py-4 text-sm text-marmore-600">
+                        {{ servico.setor.nome }}
+                    </td>
 
-                        <form method="post"
-                              action="{% url 'excluir_servico' servico.id %}"
-                              onsubmit="return confirm('Tem certeza que deseja excluir este serviço?')">
-                              {% csrf_token %}
-                              <button type="submit" class="botao-link">Excluir</button>
-                        </form>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center justify-end gap-4">
+                            <a
+                                href="{% url 'editar_servico' servico.id %}"
+                                class="text-sm font-semibold text-egeu-800 transition hover:text-ouro-600"
+                            >
+                                Editar
+                            </a>
+
+                            <form method="post"
+                                  action="{% url 'excluir_servico' servico.id %}"
+                                  onsubmit="return confirm('Tem certeza que deseja excluir este serviço?')">
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="text-sm font-semibold text-red-600 transition hover:text-red-800"
+                                >
+                                    Excluir
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="3" class="vazio">
+                    <td colspan="3" class="px-6 py-12 text-center text-sm text-marmore-500">
                         Nenhum serviço cadastrado.
                     </td>
                 </tr>
@@ -52,22 +86,34 @@
             </tbody>
         </table>
     </div>
+</div>
 
-    {% if servicos.paginator.num_pages > 1 %}
-        <div class="filtros">
-            {% if servicos.has_previous %}
-            <a class="botao-secundario" href="?page={{ servicos.previous_page_number }}">
-                Anterior
-            </a>
-            {% endif %}
+{% if servicos.paginator.num_pages > 1 %}
+<div class="mt-6 flex flex-wrap items-center justify-center gap-4">
 
-            <span>Página {{ servicos.number }} de {{ servicos.paginator.num_pages }}</span>
-
-            {% if servicos.has_next %}
-            <a class="botao-secundario" href="?page={{ servicos.next_page_number }}">
-                Próxima
-            </a>
-            {% endif %}
-        </div>
+    {% if servicos.has_previous %}
+    <a
+        class="rounded-lg border border-marmore-200 bg-white px-4 py-2 text-sm font-semibold text-egeu-800 transition hover:border-ouro-500 hover:bg-marmore-100"
+        href="?page={{ servicos.previous_page_number }}"
+    >
+        Anterior
+    </a>
     {% endif %}
+
+    <span class="text-sm text-marmore-600">
+        Página {{ servicos.number }} de {{ servicos.paginator.num_pages }}
+    </span>
+
+    {% if servicos.has_next %}
+    <a
+        class="rounded-lg border border-marmore-200 bg-white px-4 py-2 text-sm font-semibold text-egeu-800 transition hover:border-ouro-500 hover:bg-marmore-100"
+        href="?page={{ servicos.next_page_number }}"
+    >
+        Próxima
+    </a>
+    {% endif %}
+
+</div>
+{% endif %}
+
 {% endblock %}
