@@ -1,7 +1,16 @@
-{% extends 'base.html' %} {% load static %} {%load socialaccount%} {% block
-titulo %}Entrar — Hermes Desk{% endblock %} {% block body_class %} pagina-login
-grid min-h-screen grid-cols-1 bg-white font-sans text-egeu-900 md:grid-cols-2 {%
-endblock %} {% block estrutura %}
+{% extends 'base.html' %}
+{% load static %}
+{% load socialaccount %}
+
+{% block titulo %}
+Entrar — Hermes Desk
+{% endblock %}
+
+{% block body_class %}
+pagina-login grid min-h-screen grid-cols-1 bg-white font-sans text-egeu-900 md:grid-cols-2
+{% endblock %}
+
+{% block estrutura %}
 
 <div
   class="login-esquerda relative flex flex-col items-center justify-center overflow-hidden bg-egeu-900 px-8 py-12 text-center text-marmore-100 md:px-12"
