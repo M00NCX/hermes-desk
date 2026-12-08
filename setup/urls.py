@@ -18,13 +18,17 @@ from django.contrib import admin
 from django.urls import include, path
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('apps.contas.urls')),
     path('chamados/', include('apps.chamados.urls')),
     path("notificacoes/", include("apps.notificacoes.urls")),
-    path('accounts/', include('allauth.urls')), 
+    path('accounts/login/', RedirectView.as_view(pattern_name='login', query_string=True)),
+    path('accounts/signup/', RedirectView.as_view(pattern_name='login')),
+    path('accounts/password/reset/', RedirectView.as_view(pattern_name='redefinir_senha')),
+    path('accounts/', include('allauth.urls')),
 ]
 
 # Esse trecho faz o Django abrir os arquivos enviados nos anexos enquanto estamos desenvolvendo
