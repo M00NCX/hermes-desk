@@ -217,17 +217,16 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
+# Modelo Usuario utiliza email como identificador e não possui username.
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
+ACCOUNT_LOGIN_METHODS = {"email"}
+
+SOCIALACCOUNT_ADAPTER = "apps.contas.adapters.HermesSocialAccountAdapter"
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "inicio"
-
-# Adaptador
-SOCIALACCOUNT_ADAPTER = "apps.contas.adapters.HermesSocialAccountAdapter"
-
-# Não permitir cadastro pelo Google
-SOCIALACCOUNT_AUTO_SIGNUP = False
-
-# Vincular conta Google a usuário existente pelo e-mail verificado
-SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # Configuração do Google OAuth
 SOCIALACCOUNT_PROVIDERS = {
