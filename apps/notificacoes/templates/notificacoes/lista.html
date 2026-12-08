@@ -15,7 +15,7 @@
                     </p>
 
                     {% if not nota.lida %}
-                        <form method="post" action="{% url 'abrir_notificacao' nota.id %}" class="shrink-0">
+                        <form method="post" action="{% url 'marcar_todas_lidas' %}" class="shrink-0">
                             {% csrf_token %}
                             <button type="submit" class="rounded-md bg-egeu-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-1">
                                 Marcar como lida
