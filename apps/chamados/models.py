@@ -40,11 +40,11 @@ class Chamado(models.Model):
         ALTA = "ALTA", "Alta"
 
     class Avaliacao(models.IntegerChoices):
-        ÓTIMO = 1, "1 estrela"
-        BOM = 2, "2 estrelas"
+        PÉSSIMO = 1, "1 estrela"
+        RUIM = 2, "2 estrelas"
         MÉDIO = 3, "3 estrelas"
-        RUIM = 4, "4 estrelas"
-        PÉSSIMO = 5, "5 estrelas"
+        BOM = 4, "4 estrelas"
+        ÓTIMO = 5, "5 estrelas"
 
     setor = models.ForeignKey(Setor, on_delete=models.PROTECT, related_name="chamados")
     responsavel = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="chamados_recebidos", null=True, verbose_name="funcionário")
@@ -61,6 +61,7 @@ class Chamado(models.Model):
     solicitante = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="solicitacoes")
     data_abertura = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    data_fechamento = models.DateTimeField(null=True, blank=True, verbose_name="data de fechamento")
     
     avaliacao = models.PositiveSmallIntegerField(choices=Avaliacao.choices, null=True, blank=True)
     comentario_avaliacao = models.TextField("comentário da avaliação", blank=True,)

@@ -130,9 +130,16 @@ def atualizar_chamado(request, chamado_id):
         return redirect("detalhes_chamado", chamado_id=chamado.id)
 
     status_antes = chamado.get_status_display()
+
     form = StatusChamadoForm(request.POST, instance=chamado)
     if form.is_valid() and form.has_changed():
+        
+        if chamado.status == Chamado.Status.FECHADO:
+            chamado.data_fechamento = timezone.now()
+        elif status_antes == Chamado.Status.FECHADO:
+            chamado.data_fechamento = None
         form.save()
+
         registrar(chamado, request.user, f"Status: {status_antes} → {chamado.get_status_display()}")
         avisar(chamado, f"Status do chamado \"{chamado.titulo}\": {chamado.get_status_display()}", [chamado.solicitante])
         messages.success(request, "Status atualizado.")

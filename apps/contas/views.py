@@ -8,13 +8,16 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_de
 from .models import Usuario, Setor
 from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarContaForm, SetorForm, PerfilForm
 from .emails import enviar_convite
-from apps.chamados.models import Chamado, chamados_do_usuario
+from apps.chamados.models import Chamado, Servico, chamados_do_usuario
 from django.db.models import ProtectedError
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
 from django.db.models import Count, Avg, Q
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+from django.db.models.functions import TruncMonth
 
 # Create your views here.
 
@@ -119,12 +122,37 @@ def inicio_view(request):
     # Estatisticas da empresa
     if request.user.is_empresa and request.user.empresa:
 
-        contexto["estatisticas"] = estatisticas_empresa(request.user.empresa)
+        data_inicio = parse_date(request.GET.get("data_inicio", ""))
+        data_fim = parse_date(request.GET.get("data_fim", ""))
 
-    # Estatisticas do funcionário
+        # Evita intervalos invertidos
+        if data_inicio and data_fim and data_inicio > data_fim:
+            data_inicio, data_fim = data_fim, data_inicio
+
+        setor_id = request.GET.get("setor") or None
+
+        # Valida se o setor realmente pertence à empresa
+        if setor_id:
+            setor_valido = Setor.objects.filter(id=setor_id, empresa=request.user.empresa).exists()
+
+            if not setor_valido:
+                setor_id = None
+
+        contexto["estatisticas"] = estatisticas_empresa(request.user.empresa, data_inicio, data_fim, setor_id,)
+        contexto["setores_filtro"] = Setor.objects.filter(empresa=request.user.empresa).order_by("nome")
+        contexto["filtros"] = {"data_inicio": data_inicio, "data_fim": data_fim, "setor": setor_id,}
+
     elif request.user.is_funcionario:
 
-        contexto["estatisticas"] = estatisticas_funcionario(request.user)
+        data_inicio = parse_date(request.GET.get("data_inicio", ""))
+        data_fim = parse_date(request.GET.get("data_fim", ""))
+
+        if data_inicio and data_fim and data_inicio > data_fim:
+            data_inicio, data_fim = data_fim, data_inicio
+
+        contexto["estatisticas"] = estatisticas_funcionario(request.user, data_inicio, data_fim)
+
+        contexto["filtros"] = {"data_inicio": data_inicio, "data_fim": data_fim}
 
     return render(request, "contas/inicio.html", contexto)
 
@@ -349,41 +377,63 @@ def alterar_senha(request):
 
 # Aqui eu tô fazendo as estatisticas úteis para colocar na tela inicial
 
-def estatisticas_empresa(empresa):
+def estatisticas_empresa(empresa, data_inicio=None, data_fim=None, setor_id=None):
 
-    setores = Setor.objects.filter(empresa=empresa).annotate(
+    hoje = timezone.localdate()
 
-        novos = Count("chamados", filter = Q(chamados__status=Chamado.Status.NOVO), distinct=True),
-        abertos = Count("chamados", filter = Q(chamados__status=Chamado.Status.ABERTO), distinct=True),
-        andamento = Count("chamados", filter = Q(chamados__status=Chamado.Status.EM_ANDAMENTO), distinct=True),
-        fechados = Count("chamados", filter = Q(chamados__status=Chamado.Status.FECHADO), distinct=True),
-        arquivados = Count("chamados", filter = Q(chamados__status=Chamado.Status.ARQUIVADO), distinct=True),
+    # Filtro de período aplicado aos gráficos históricos
+    filtro_periodo = Q()
 
-        media_avaliacao = Avg("chamados__avaliacao"),
-        total_avaliacoes = Count("chamados", filter = Q(chamados__avaliacao__isnull=False), distinct=True),
+    if data_inicio:
+        filtro_periodo &= Q(chamados__data_abertura__date__gte=data_inicio)
 
-        nota_1 = Count("chamados", filter = Q(chamados__avaliacao = 1), distinct=True),
-        nota_2 = Count("chamados", filter = Q(chamados__avaliacao = 2), distinct=True),
-        nota_3 = Count("chamados", filter = Q(chamados__avaliacao = 3), distinct=True),
-        nota_4 = Count("chamados", filter = Q(chamados__avaliacao = 4), distinct=True),
-        nota_5 = Count("chamados", filter = Q(chamados__avaliacao = 5), distinct=True),
+    if data_fim:
+        filtro_periodo &= Q(chamados__data_abertura__date__lte=data_fim)
+
+    # Filtro de setor
+    setores = Setor.objects.filter(empresa=empresa)
+
+    if setor_id:
+        setores = setores.filter(id=setor_id)
+
+    # Dados agrupados por setor
+    setores = setores.annotate(
+
+        novos = Count("chamados", filter = filtro_periodo & Q(chamados__status=Chamado.Status.NOVO), distinct=True),
+        abertos = Count("chamados", filter = filtro_periodo & Q(chamados__status=Chamado.Status.ABERTO), distinct=True),
+        andamento = Count("chamados", filter = filtro_periodo & Q(chamados__status=Chamado.Status.EM_ANDAMENTO), distinct=True),
+        fechados = Count("chamados", filter = filtro_periodo & Q(chamados__status=Chamado.Status.FECHADO), distinct=True),
+        arquivados = Count("chamados", filter = filtro_periodo & Q(chamados__status=Chamado.Status.ARQUIVADO), distinct=True),
+
+        media=Avg("chamados__avaliacao", filter=filtro_periodo),
+
+        total_avaliacoes = Count("chamados", filter=filtro_periodo & Q(chamados__avaliacao__isnull=False), distinct=True),
+
+        nota_1 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 1), distinct = True),
+        nota_2 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 2), distinct = True),
+        nota_3 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 3), distinct = True),
+        nota_4 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 4), distinct = True),
+        nota_5 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 5), distinct = True),
 
     ).order_by("nome")
 
     dados_setores = []
 
     for setor in setores:
+
         dados_setores.append({
+            "id": setor.id,
             "nome": setor.nome,
+
             "novos": setor.novos,
             "abertos": setor.abertos,
             "andamento": setor.andamento,
             "fechados": setor.fechados,
             "arquivados": setor.arquivados,
 
-            "media": (round(setor.media_avaliacao, 2)
-                if setor.media_avaliacao is not None
-                else None
+            "media": (
+                round(setor.media, 2)
+                if setor.media is not None else None
             ),
 
             "total_avaliacoes": setor.total_avaliacoes,
@@ -397,37 +447,138 @@ def estatisticas_empresa(empresa):
             ],
         })
 
+    # Dados agrupados por serviço
+    servicos = Servico.objects.filter(setor__empresa=empresa)
+
+    if setor_id:
+        servicos = servicos.filter(setor_id=setor_id)
+
+    servicos = servicos.annotate(
+
+        novos = Count("chamados",filter = filtro_periodo & Q(chamados__status=Chamado.Status.NOVO), distinct=True),
+        abertos = Count("chamados",filter = filtro_periodo & Q(chamados__status=Chamado.Status.ABERTO), distinct=True),
+        andamento = Count("chamados",filter = filtro_periodo & Q(chamados__status=Chamado.Status.EM_ANDAMENTO), distinct=True),
+        fechados = Count("chamados",filter = filtro_periodo & Q(chamados__status=Chamado.Status.FECHADO), distinct=True),
+        arquivados = Count("chamados",filter = filtro_periodo & Q(chamados__status=Chamado.Status.ARQUIVADO), distinct=True),
+
+        media=Avg("chamados__avaliacao", filter=filtro_periodo),
+
+        nota_1 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 1), distinct = True),
+        nota_2 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 2), distinct = True),
+        nota_3 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 3), distinct = True),
+        nota_4 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 4), distinct = True),
+        nota_5 = Count("chamados", filter = filtro_periodo & Q(chamados__avaliacao = 5), distinct = True),
+
+    ).select_related("setor").order_by("setor__nome", "nome")
+
+    dados_servicos = []
+
+    for servico in servicos:
+
+        dados_servicos.append({
+            "id": servico.id,
+            "nome": servico.nome,
+            "setor": servico.setor.nome,
+
+            # Nome composto para diferenciar serviços homônimos
+            "label": f"{servico.setor.nome} - {servico.nome}",
+
+            "novos": servico.novos,
+            "abertos": servico.abertos,
+            "andamento": servico.andamento,
+            "fechados": servico.fechados,
+            "arquivados": servico.arquivados,
+
+            "media": (
+                round(servico.media, 2)
+                if servico.media is not None else None
+            ),
+
+            "notas": [
+                servico.nota_1,
+                servico.nota_2,
+                servico.nota_3,
+                servico.nota_4,
+                servico.nota_5,
+            ],
+        })
+
+    # Chamados atrasados
+    atrasados = Chamado.objects.filter(empresa=empresa, prazo__lt=hoje).exclude(status__in=[Chamado.Status.FECHADO, Chamado.Status.ARQUIVADO,])
+
+    if setor_id:
+        atrasados = atrasados.filter(setor_id=setor_id)
+
+    atrasados_setores = list(atrasados.values("setor__nome").annotate(quantidade=Count("id")).order_by("setor__nome"))
+
     return {
         "setores": dados_setores,
+        "servicos": dados_servicos,
+        "atrasados": atrasados_setores,
     }
 
 
-def estatisticas_funcionario(usuario):
 
-    chamados = Chamado.objects.filter(responsavel=usuario, status__in=[Chamado.Status.FECHADO, Chamado.Status.ARQUIVADO], avaliacao__isnull=False, empresa=usuario.empresa)
+def estatisticas_funcionario(usuario, data_inicio=None, data_fim=None):
 
-    resumo = chamados.aggregate(media=Avg("avaliacao"), total=Count("id"))
+    chamados = Chamado.objects.filter(responsavel=usuario)
 
-    distribuicao = chamados.values("avaliacao").annotate(quantidade = Count("id")).order_by("avaliacao")
+    em_andamento = chamados.filter(status=Chamado.Status.EM_ANDAMENTO).count()
 
-    notas = {i: 0 for i in range(1, 6)}
+    atrasados = chamados.filter(prazo__lt=timezone.localdate()).exclude(status__in=[Chamado.Status.FECHADO, Chamado.Status.ARQUIVADO]).count()
+
+    concluidos = chamados.filter(status__in=[Chamado.Status.FECHADO, Chamado.Status.ARQUIVADO], data_fechamento__isnull=False)
+
+    if data_inicio:
+        concluidos = concluidos.filter(data_fechamento__date__gte=data_inicio)
+    if data_fim:
+        concluidos = concluidos.filter(data_fechamento__date__lte=data_fim)
+
+    avaliados = chamados.filter(avaliacao__isnull=False, data_fechamento__isnull=False)
+    if data_inicio:
+        avaliados = avaliados.filter(data_fechamento__date__gte = data_inicio)
+    if data_fim:
+        avaliados = avaliados.filter(data_fechamento__date__lte = data_fim)
+
+    resumo_avaliacoes = avaliados.aggregate(media=Avg("avaliacao"),total = Count("id"))
+
+    distribuicao = avaliados.values("avaliacao").annotate(quantidade = Count("id"))
+
+    notas = [0, 0, 0, 0, 0]
 
     for item in distribuicao:
-        notas[item["avaliacao"]] = item["quantidade"]
+        notas[item["avaliacao"] - 1] = item["quantidade"]
+
+    concluidos_mes = concluidos.annotate(mes = TruncMonth("data_fechamento")).values("mes").annotate(quantidade=Count("id")).order_by("mes")
+
+    avaliacoes_mes = avaliados.annotate(mes = TruncMonth("data_fechamento")).values("mes").annotate(media=Avg("avaliacao")).order_by("mes")
+
+    por_servico = chamados
+
+    if data_inicio: por_servico = por_servico.filter(data_abertura__date__gte=data_inicio)
+
+    if data_fim: por_servico = por_servico.filter(data_abertura__date__lte=data_fim)
+
+    servicos = por_servico.values("servico__nome").annotate(quantidade = Count("id")).order_by("-quantidade")
 
     return {
-        "media": (round(resumo["media"], 2)
-            if resumo["media"] is not None
-            else None
-        ),
+        "media": resumo_avaliacoes["media"],
+        "total": resumo_avaliacoes["total"],
+        "notas": notas,
 
-        "total": resumo["total"],
+        "concluidos": concluidos.count(),
+        "em_andamento": em_andamento,
+        "atrasados": atrasados,
 
-        "notas": [
-            notas[1],
-            notas[2],
-            notas[3],
-            notas[4],
-            notas[5],
+        "concluidos_mes": [{"mes": item["mes"].strftime("%m/%Y"), "quantidade": item["quantidade"]}
+            for item in concluidos_mes
+        ],
+
+        "avaliacoes_mes": [{"mes": item["mes"].strftime("%m/%Y"), "media": round(float(item["media"]), 2)}
+            for item in avaliacoes_mes
+        ],
+
+        "servicos": [{"nome": item["servico__nome"], "quantidade": item["quantidade"]}
+            for item in servicos
         ],
     }

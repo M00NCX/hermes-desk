@@ -119,6 +119,93 @@
 </section>
 
 {% if user.is_empresa and estatisticas %}
+<section class="mb-6 rounded-lg border border-marmore-200 bg-white p-5 shadow-sm">
+
+    <div class="mb-4">
+        <h2 class="font-display text-lg font-semibold text-egeu-900">
+            Filtros das estatísticas
+        </h2>
+
+        <p class="mt-1 text-sm text-marmore-600">
+            Selecione o período e o setor que deseja analisar.
+        </p>
+    </div>
+
+    <form method="get" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+        <div>
+            <label for="data_inicio" class="mb-1.5 block text-sm font-medium text-egeu-900">
+                Data inicial
+            </label>
+
+            <input
+                type="date"
+                id="data_inicio"
+                name="data_inicio"
+                value="{{ filtros.data_inicio|date:'Y-m-d' }}"
+                class="w-full rounded-md border border-marmore-200 bg-marmore-100 px-3 py-2.5 text-sm"
+            >
+        </div>
+
+        <div>
+            <label for="data_fim" class="mb-1.5 block text-sm font-medium text-egeu-900">
+                Data final
+            </label>
+
+            <input
+                type="date"
+                id="data_fim"
+                name="data_fim"
+                value="{{ filtros.data_fim|date:'Y-m-d' }}"
+                class="w-full rounded-md border border-marmore-200 bg-marmore-100 px-3 py-2.5 text-sm"
+            >
+        </div>
+
+        <div>
+            <label for="setor" class="mb-1.5 block text-sm font-medium text-egeu-900">
+                Setor
+            </label>
+
+            <select
+                id="setor"
+                name="setor"
+                class="w-full rounded-md border border-marmore-200 bg-marmore-100 px-3 py-2.5 text-sm"
+            >
+                <option value="">Todos os setores</option>
+
+                {% for setor in setores_filtro %}
+                    <option
+                        value="{{ setor.id }}"
+                        {% if filtros.setor == setor.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ setor.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="flex items-end gap-2">
+
+            <button
+                type="submit"
+                class="flex-1 rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-egeu-800"
+            >
+                Filtrar
+            </button>
+
+            <a
+                href="{% url 'inicio' %}"
+                class="rounded-md border border-marmore-200 px-4 py-2.5 text-sm font-semibold text-egeu-900 hover:bg-marmore-100"
+            >
+                Limpar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
 <section class="mb-10">
 
     <div class="mb-5">
@@ -184,10 +271,54 @@
 
         </div>
 
+        <!-- Chamados por serviço -->
+        <div class="rounded-lg border border-marmore-200 bg-white p-6 shadow-sm lg:col-span-2">
+
+            <h3 class="mb-1 font-display text-lg font-semibold text-egeu-900">
+                Chamados por serviço
+            </h3>
+
+            <p class="mb-5 text-sm text-marmore-600">
+                Distribuição dos chamados entre os serviços cadastrados.
+            </p>
+
+            
+            <div class="relative h-80">
+                {% if filtros.setor %}
+                    <canvas id="graficoChamadosServico"></canvas>
+                {% else %}
+                    <div class="flex h-full items-center justify-center rounded-lg bg-marmore-100 p-6 text-center">
+                        <p class="text-sm text-marmore-600">
+                            Selecione um setor no filtro acima para visualizar
+                            os chamados de seus serviços.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+            
+        </div>
+
+        <!-- Atrasados -->
+        <div class="rounded-lg border border-marmore-200 bg-white p-6 shadow-sm lg:col-span-2">
+
+            <h3 class="mb-1 font-display text-lg font-semibold text-egeu-900">
+                Chamados atrasados por setor
+            </h3>
+
+            <p class="mb-5 text-sm text-marmore-600">
+                Chamados com prazo vencido que ainda não foram concluídos ou arquivados.
+            </p>
+
+            <div class="relative h-72">
+                <canvas id="graficoAtrasados"></canvas>
+            </div>
+
+        </div>
+
     </div>
 
 </section>
-{{ estatisticas.setores|json_script:"dados-estatisticas" }}
+{{ estatisticas|json_script:"dados-estatisticas" }}
 {% endif %}
 
 
@@ -196,6 +327,63 @@
 
     <div class="mb-5">
         <h2 class="font-display text-xl font-semibold text-egeu-900">
+            <form method="get"
+                class="mb-6 rounded-lg border border-marmore-200 bg-white p-5">
+
+                <h2 class="mb-4 font-display text-lg font-semibold text-egeu-900">
+                    Filtrar desempenho
+                </h2>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <div>
+                        <label for="data_inicio_funcionario"
+                            class="mb-1.5 block text-sm font-medium">
+                            Data inicial
+                        </label>
+
+                        <input
+                            type="date"
+                            id="data_inicio_funcionario"
+                            name="data_inicio"
+                            value="{{ filtros.data_inicio|date:'Y-m-d' }}"
+                            class="w-full rounded-md border border-marmore-200 bg-marmore-100 px-3 py-2.5 text-sm"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="data_fim_funcionario"
+                            class="mb-1.5 block text-sm font-medium">
+                            Data final
+                        </label>
+
+                        <input
+                            type="date"
+                            id="data_fim_funcionario"
+                            name="data_fim"
+                            value="{{ filtros.data_fim|date:'Y-m-d' }}"
+                            class="w-full rounded-md border border-marmore-200 bg-marmore-100 px-3 py-2.5 text-sm"
+                        >
+                    </div>
+
+                    <div class="flex items-end gap-2">
+                        <button
+                            type="submit"
+                            class="flex-1 rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white"
+                        >
+                            Filtrar
+                        </button>
+
+                        <a
+                            href="{% url 'inicio' %}"
+                            class="rounded-md border border-marmore-200 px-4 py-2.5 text-sm font-semibold"
+                        >
+                            Limpar
+                        </a>
+                    </div>
+
+                </div>
+            </form>
             Meu desempenho
         </h2>
 
@@ -270,12 +458,67 @@
 
     </div>
 
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+        <!-- Concluídos por mês -->
+        <div class="rounded-lg border border-marmore-200 bg-white p-6 shadow-sm">
+
+            <h3 class="font-display text-lg font-semibold text-egeu-900">
+                Chamados concluídos por mês
+            </h3>
+
+            <p class="mb-5 mt-1 text-sm text-marmore-600">
+                Evolução da quantidade de atendimentos finalizados.
+            </p>
+
+            <div class="relative h-72">
+                <canvas id="graficoConcluidosMes"></canvas>
+            </div>
+
+        </div>
+
+        <!-- Evolução das avaliações -->
+        <div class="rounded-lg border border-marmore-200 bg-white p-6 shadow-sm">
+
+            <h3 class="font-display text-lg font-semibold text-egeu-900">
+                Evolução das avaliações
+            </h3>
+
+            <p class="mb-5 mt-1 text-sm text-marmore-600">
+                Evolução da média das notas recebidas.
+            </p>
+
+            <div class="relative h-72">
+                <canvas id="graficoAvaliacoesMes"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Chamados por serviço -->
+    <div class="mt-6 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm">
+
+        <h3 class="font-display text-lg font-semibold text-egeu-900">
+            Chamados por serviço
+        </h3>
+
+        <p class="mb-5 mt-1 text-sm text-marmore-600">
+            Quantidade de chamados atendidos em cada serviço.
+        </p>
+
+        <div class="relative h-80">
+            <canvas id="graficoServicosFuncionario"></canvas>
+        </div>
+
+    </div>
+
 </section>
 {{ estatisticas|json_script:"dados-estatisticas-funcionario" }}
 {% endif %}
 
 
-<section class="mb-10">
+<!-- <section class="mb-10">
     <h2 class="mb-5 font-display text-xl font-semibold text-egeu-900">
         Atalhos
     </h2>
@@ -385,7 +628,7 @@
         {% endif %}
 
     </div>
-</section>
+</section> -->
 
 {% else %}
 
@@ -423,9 +666,15 @@
 
     if (elementoEmpresa) {
 
-        const setores = JSON.parse(elementoEmpresa.textContent);
+        const dados = JSON.parse(elementoEmpresa.textContent);
 
-        const nomes = setores.map(setor => setor.nome);
+        const setores = dados.setores;
+        const servicos = dados.servicos;
+        const atrasados = dados.atrasados;
+
+        const nomes = setores.map(s => s.nome);
+
+    // Mantenha aqui os gráficos anteriores de setor.
 
         // Gráfico 1: Chamados por setor
         const canvasChamados = document.getElementById(
@@ -564,45 +813,138 @@
 
         }
 
+        
+        // Gráfico 3: Distribuição das avaliações por setor
+        const canvasNotas = document.getElementById("graficoNotasSetor");
 
-        // Gráfico 3: Distribuição das avaliações
-        const canvasNotas = document.getElementById(
-            "graficoNotasSetor"
-        );
+        const coresNotas = [
+            "#dc5c5c",
+            "#e58b55",
+            "#d9b34c",
+            "#70a6a0",
+            "#27966b",
+        ];
 
-        if (canvasNotas) {
+        let graficoNotas = null;
 
-            const cores = [
-                "#3b82f6",
-                "#27966b",
-                "#c59d4b",
-                "#8b5cf6",
-                "#e87952",
-                "#64748b",
-                "#0891b2",
-            ];
+        function criarGraficoNotas() {
 
-            new Chart(canvasNotas, {
+            if (!canvasNotas) return;
+
+            // Sem setor selecionado: agrupa por setor.
+            // Com setor selecionado: agrupa por serviço.
+            const setorSelecionado = "{{ filtros.setor|default:'' }}";
+
+            const mostrarServicos = setorSelecionado !== "";
+
+            const itens = mostrarServicos
+                ? servicos
+                : setores;
+
+            const labels = mostrarServicos
+                ? itens.map(s => s.label)
+                : itens.map(s => s.nome);
+
+            if (graficoNotas) {
+                graficoNotas.destroy();
+            }
+
+            graficoNotas = new Chart(canvasNotas, {
                 type: "bar",
 
                 data: {
-                    labels: [
-                        "1 estrela",
-                        "2 estrelas",
-                        "3 estrelas",
-                        "4 estrelas",
-                        "5 estrelas",
-                    ],
+                    labels: labels,
 
-                    datasets: setores.map((setor, index) => ({
-                        label: setor.nome,
-
-                        data: setor.notas,
-
-                        backgroundColor: cores[index % cores.length],
-
+                    datasets: coresNotas.map((cor, index) => ({
+                        label: `${index + 1} estrela${index === 0 ? "" : "s"}`,
+                        data: itens.map(item => item.notas[index]),
+                        backgroundColor: cor,
                         stack: "avaliacoes",
                     })),
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                        },
+
+                        title: {
+                            display: true,
+                            text: mostrarServicos
+                                ? "Avaliações por serviço"
+                                : "Avaliações por setor",
+                        },
+                    },
+
+                    scales: {
+                        x: {
+                            stacked: true,
+                        },
+
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0,
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        criarGraficoNotas();
+
+        // Gráfico 4: CHAMADOS POR SERVIÇO
+        const canvasServico = document.getElementById(
+            "graficoChamadosServico"
+        );
+
+        if (canvasServico) {
+
+            new Chart(canvasServico, {
+                type: "bar",
+
+                data: {
+                    labels: servicos.map(s => s.label),
+
+                    datasets: [
+                        {
+                            label: "Novos",
+                            data: servicos.map(s => s.novos),
+                            backgroundColor: "#64748b",
+                            stack: "status",
+                        },
+                        {
+                            label: "Abertos",
+                            data: servicos.map(s => s.abertos),
+                            backgroundColor: "#3b82f6",
+                            stack: "status",
+                        },
+                        {
+                            label: "Em andamento",
+                            data: servicos.map(s => s.andamento),
+                            backgroundColor: "#d99a32",
+                            stack: "status",
+                        },
+                        {
+                            label: "Fechados",
+                            data: servicos.map(s => s.fechados),
+                            backgroundColor: "#27966b",
+                            stack: "status",
+                        },
+                        {
+                            label: "Arquivados",
+                            data: servicos.map(s => s.arquivados),
+                            backgroundColor: "#9ca3af",
+                            stack: "status",
+                        },
+                    ],
                 },
 
                 options: {
@@ -634,8 +976,54 @@
 
         }
 
-    }
+        // Gráfico 5: CHAMADOS ATRASADOS
+        const canvasAtrasados = document.getElementById(
+            "graficoAtrasados"
+        );
 
+        if (canvasAtrasados) {
+
+            new Chart(canvasAtrasados, {
+                type: "bar",
+
+                data: {
+                    labels: atrasados.map(a => a.setor__nome),
+
+                    datasets: [{
+                        label: "Chamados atrasados",
+
+                        data: atrasados.map(a => a.quantidade),
+
+                        backgroundColor: "#dc5c5c",
+                        borderRadius: 5,
+                    }],
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0,
+                            },
+                        },
+                    },
+                },
+            });
+
+        }
+
+    }
 
     // =====================================
     // DASHBOARD DO FUNCIONÁRIO
@@ -710,6 +1098,164 @@
 
         }
 
+    // =====================================
+    // GRÁFICO: CHAMADOS CONCLUÍDOS POR MÊS
+    // =====================================
+
+    const canvasConcluidos = document.getElementById(
+        "graficoConcluidosMes"
+    );
+
+    if (canvasConcluidos) {
+
+        new Chart(canvasConcluidos, {
+            type: "bar",
+
+            data: {
+                labels: dados.concluidos_mes.map(item => item.mes),
+
+                datasets: [{
+                    label: "Chamados concluídos",
+
+                    data: dados.concluidos_mes.map(item => item.total),
+
+                    backgroundColor: "#27966b",
+                    borderRadius: 5,
+                }],
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                        },
+                    },
+                },
+            },
+        });
+
+    }
+
+
+    // =====================================
+    // GRÁFICO: EVOLUÇÃO DAS AVALIAÇÕES
+    // =====================================
+
+    const canvasAvaliacoes = document.getElementById(
+        "graficoAvaliacoesMes"
+    );
+
+    if (canvasAvaliacoes) {
+
+        new Chart(canvasAvaliacoes, {
+            type: "line",
+
+            data: {
+                labels: dados.avaliacoes_mes.map(item => item.mes),
+
+                datasets: [{
+                    label: "Média das avaliações",
+
+                    data: dados.avaliacoes_mes.map(item => item.media),
+
+                    borderColor: "#c59d4b",
+                    backgroundColor: "rgba(197, 157, 75, 0.15)",
+
+                    fill: true,
+                    tension: 0.3,
+
+                    pointRadius: 4,
+                }],
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                },
+
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 5,
+
+                        ticks: {
+                            stepSize: 1,
+                        },
+                    },
+                },
+            },
+        });
+
+        }
+
+
+        // =====================================
+        // GRÁFICO: CHAMADOS POR SERVIÇO
+        // =====================================
+
+        const canvasServicos = document.getElementById(
+            "graficoServicosFuncionario"
+        );
+
+        if (canvasServicos) {
+
+            new Chart(canvasServicos, {
+                type: "bar",
+
+                data: {
+                    labels: dados.servicos.map(item => item.label),
+
+                    datasets: [{
+                        label: "Chamados atendidos",
+
+                        data: dados.servicos.map(item => item.total),
+
+                        backgroundColor: "#64748b",
+                        borderRadius: 5,
+                    }],
+                },
+
+                options: {
+                    indexAxis: "y",
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                    },
+
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0,
+                            },
+                        },
+                    },
+                },
+            });
+
+        }
     }
 
 </script>
