@@ -12,7 +12,8 @@ from apps.chamados.models import chamados_do_usuario
 from django.db.models import ProtectedError
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
-from django.urls import reverse_lazy
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 # Create your views here.
 
@@ -319,8 +320,14 @@ def perfil_usuario(request):
 @never_cache
 @login_required
 def alterar_senha(request):
-    view = auth_views.PasswordChangeView.as_view(
-        template_name='contas/alterar_senha.html',
-        success_url=reverse_lazy("perfil_usuario"),
-    )
-    return view(request)
+    
+    if request.method == "POST":
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, form.user)  # não desloga
+            messages.success(request, "Senha alterada com sucesso!")
+            return redirect("perfil_usuario")
+    else:
+        form = PasswordChangeForm(request.user)
+    return render(request, "contas/alterar_senha.html", {"form": form})
