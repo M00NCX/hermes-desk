@@ -64,7 +64,7 @@ def criar_chamado(request):
             registrar(chamado, request.user, "Chamado enviado (aguardando aceitação)")
             avisar(chamado, f"Você recebeu um novo chamado: {chamado.titulo}", [chamado.responsavel])
             enviar_email_novo_chamado(request, chamado)
-            messages.success(request, f"Chamado #{chamado.id} enviado. Aguardando aceite.")
+            messages.success(request, f"Chamado #{chamado.numero} enviado. Aguardando aceite.")
             return redirect('detalhes_chamado', chamado_id=chamado.id)
         messages.error(request, "Verifique os campos do formulário.")
     else:
@@ -225,7 +225,7 @@ def avaliar_chamado(request, chamado_id):
 
             registrar(chamado, request.user, f"Chamado avaliado com nota {chamado.avaliacao}/5",)
 
-            avisar(chamado,f"O chamado #{chamado.id} recebeu uma avaliação.",[chamado.responsavel],)
+            avisar(chamado,f"O chamado #{chamado.numero} recebeu uma avaliação.",[chamado.responsavel],)
 
             messages.success(request, "Sua avaliação foi registrada com sucesso!")
             return redirect("detalhes_chamado", chamado_id=chamado.id)
@@ -256,7 +256,7 @@ def avisar(chamado, texto, usuarios):
 def enviar_email_novo_chamado(request, chamado):
     link = request.build_absolute_uri(reverse("detalhes_chamado", args=[chamado.id]))
     send_mail(
-        subject=f"Hermes Desk - Novo chamado #{chamado.id}",
+        subject=f"Hermes Desk - Novo chamado #{chamado.numero}",
         message=(
             f"Olá, {chamado.responsavel.nome}!\n\n"
             f"{chamado.solicitante.nome} abriu um chamado para você:\n"

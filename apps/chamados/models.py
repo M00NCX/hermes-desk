@@ -1,5 +1,5 @@
 from django.db import models
-from django.db.models import Q
+from django.db.models import Max, Q
 from apps.contas.models import Empresa, Usuario, Setor
 
 # Create your models here.
@@ -66,11 +66,24 @@ class Chamado(models.Model):
     avaliacao = models.PositiveSmallIntegerField(choices=Avaliacao.choices, null=True, blank=True)
     comentario_avaliacao = models.TextField("comentário da avaliação", blank=True,)
 
+    numero = models.PositiveIntegerField(editable=False, null=True)
+
     class Meta:
         ordering = ["-data_abertura"]
+        unique_together = ["empresa", "numero"]
+
+    def save(self, *args, **kwargs):
+        if self.numero is None and self.empresa_id:
+            ultimo = (
+                Chamado.objects.filter(empresa_id=self.empresa_id)
+                .aggregate(Max("numero"))["numero__max"]
+                or 0
+            )
+            self.numero = ultimo + 1
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Chamado {self.id} - {self.titulo}"
+        return f"Chamado #{self.numero} - {self.titulo}"
 
     @property
     def encerrado(self):
@@ -121,4 +134,4 @@ class Historico(models.Model):
         ordering = ["-data"]
     
     def __str__(self):
-        return f"Atualização do chamado {self.chamado.id}"
+        return f"Atualização do chamado #{self.chamado.numero}"
