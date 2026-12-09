@@ -20,4 +20,5 @@ urlpatterns = [
     path('redefinir-senha/<uidb64>/<token>/',views.nova_senha, name='nova_senha'),
     path('redefinir-senha/sucesso/', views.senha_redefinida, name='senha_redefinida'),
     path("perfil/", views.perfil_usuario, name="perfil_usuario"),
+    path("perfil/senha/", views.alterar_senha, name="alterar_senha"),
 ]

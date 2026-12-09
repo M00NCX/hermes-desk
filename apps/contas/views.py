@@ -12,6 +12,7 @@ from apps.chamados.models import chamados_do_usuario
 from django.db.models import ProtectedError
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
+from django.urls import reverse_lazy
 
 # Create your views here.
 
@@ -297,7 +298,7 @@ def excluir_setor(request, pk):
     return redirect('lista_setores')
 
 
-# área para o usuário editar seu perfil (o email está dando problema, não pode ser editado)
+# área para o usuário editar seu perfil - telefone nome e senha (o email está dando problema, não pode ser editado)
 @never_cache
 @login_required
 def perfil_usuario(request):
@@ -314,3 +315,12 @@ def perfil_usuario(request):
         form = PerfilForm(instance=request.user) if editando else None
 
     return render(request, 'contas/perfil_usuario.html', {'form': form, 'editando': editando})
+
+@never_cache
+@login_required
+def alterar_senha(request):
+    view = auth_views.PasswordChangeView.as_view(
+        template_name='contas/alterar_senha.html',
+        success_url=reverse_lazy("perfil_usuario"),
+    )
+    return view(request)
