@@ -213,65 +213,6 @@
     </div>
 </section>
 
-<section class="mb-6">
-    <h2 class="mb-5 font-display text-xl font-semibold text-egeu-900">
-        Sua conta
-    </h2>
-
-    <div class="rounded-lg border border-marmore-200 bg-marmore-100 p-6">
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
-                    Nome
-                </p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">
-                    {{ user.nome }}
-                </p>
-            </div>
-
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
-                    Tipo
-                </p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">
-                    {{ user.get_tipo_display }}
-                </p>
-            </div>
-
-            {% if user.setor %}
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
-                    Setor
-                </p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">
-                    {{ user.setor.nome }}
-                </p>
-            </div>
-            {% endif %}
-
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
-                    Empresa
-                </p>
-                <p class="mt-1 text-sm font-medium text-egeu-900">
-                    {{ user.empresa|default:"-" }}
-                </p>
-            </div>
-
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-marmore-500">
-                    E-mail
-                </p>
-                <p class="mt-1 break-all text-sm font-medium text-egeu-900">
-                    {{ user.email }}
-                </p>
-            </div>
-
-        </div>
-    </div>
-</section>
-
 {% else %}
 
 <div class="rounded-lg border border-marmore-200 bg-marmore-100 p-6 text-center">

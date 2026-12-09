@@ -1,57 +1,149 @@
 {% extends "base.html" %}
 {% load static %}
+
 {% block titulo %}Meu perfil{% endblock %}
 
 {% block conteudo %}
 <div class="mx-auto max-w-2xl">
-    <h1 class="font-display text-3xl font-semibold text-egeu-900">Meu perfil</h1>
 
-    <div class="mt-6 space-y-2 rounded-lg border border-marmore-200 bg-white p-6 text-sm">
-        <p><strong>Nome:</strong> {{ user.nome }}</p>
-        <p><strong>E-mail:</strong> {{ user.email }}</p>
-        <p><strong>Telefone:</strong> {{ user.telefone|default:"—" }}</p>
-        <p><strong>Tipo:</strong> {{ user.get_tipo_display }}</p>
-        {% if user.empresa %}
-        <p><strong>Empresa:</strong> {{ user.empresa.nome }}</p>
-        {% endif %}
-        {% if user.setor %}
-        <p><strong>Setor:</strong> {{ user.setor.nome }}</p>
-        {% endif %}
+  <div class="pagina-topo flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-ouro-600">
+        Conta
+      </p>
+      <h1 class="mt-1 font-display text-3xl font-semibold text-egeu-900">
+        Meu perfil
+      </h1>
+      <p class="dashboard-subtitulo mt-1 text-sm text-marmore-600">
+        Veja e atualize seus dados de acesso.
+      </p>
     </div>
+  </div>
 
-    {% if editando %}
-    <div class="mt-6 rounded-lg border border-marmore-200 bg-white p-6">
-        <form method="post"
-            class="[&_p]:mb-4 [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-marmore-200 [&_input]:bg-marmore-100 [&_input]:px-3.5 [&_input]:py-2.5">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <div class="mt-2 flex gap-2">
-                <button type="submit"
-                    class="flex-1 rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-egeu-800">
-                    Salvar
-                </button>
-                <a href="{% url 'perfil_usuario' %}"
-                    class="rounded-md border border-marmore-200 px-4 py-2.5 text-sm font-semibold text-egeu-900 hover:bg-marmore-100">
-                    Cancelar
-                </a>
-            </div>
-        </form>
+  {# Cabeçalho com inicial do nome #}
+  <div class="mt-8 flex items-center gap-4 rounded-lg border border-marmore-200 bg-marmore-100 p-5">
+    <div
+      class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-egeu-900 font-display text-xl font-semibold text-ouro-300"
+      aria-hidden="true"
+    >
+      {{ user.nome|slice:":1"|upper }}
     </div>
-    {% else %}
-    <a href="{% url 'perfil_usuario' %}?editar=1"
-        class="mt-6 inline-block rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-egeu-800">
-        Editar
-    </a>
+    <div class="min-w-0">
+      <p class="truncate font-display text-xl font-semibold text-egeu-900">
+        {{ user.nome }}
+      </p>
+      <p class="mt-0.5 truncate text-sm text-marmore-600">
+        {{ user.email }}
+      </p>
+      <p class="mt-1 text-xs font-medium uppercase tracking-wider text-ouro-600">
+        {{ user.get_tipo_display }}
+        {% if user.setor %} · {{ user.setor.nome }}{% endif %}
+      </p>
+    </div>
+  </div>
 
-        <a href="{% url 'alterar_senha' %}"
-          class="inline-block rounded-md border border-marmore-200 px-4 py-2.5 text-sm font-semibold text-egeu-900 hover:bg-marmore-100">
-          Alterar senha
-        </a>
+  <div class="mt-6 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm">
+    <h2 class="font-display text-lg font-semibold text-egeu-900">
+      Informações
+    </h2>
+
+    <dl class="mt-5 divide-y divide-marmore-200">
+      <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <dt class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Nome</dt>
+        <dd class="text-sm font-medium text-egeu-900">{{ user.nome }}</dd>
       </div>
 
-    {% endif %}
+      <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <dt class="text-xs font-semibold uppercase tracking-wider text-marmore-500">E-mail</dt>
+        <dd class="break-all text-sm font-medium text-egeu-900">{{ user.email }}</dd>
+      </div>
+
+      <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <dt class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Telefone</dt>
+        <dd class="text-sm font-medium text-egeu-900">{{ user.telefone|default:"—" }}</dd>
+      </div>
+
+      <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <dt class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Tipo</dt>
+        <dd class="text-sm font-medium text-egeu-900">{{ user.get_tipo_display }}</dd>
+      </div>
+
+      {% if user.empresa %}
+      <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <dt class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Empresa</dt>
+        <dd class="text-sm font-medium text-egeu-900">{{ user.empresa.nome }}</dd>
+      </div>
+      {% endif %}
+
+      {% if user.setor %}
+      <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <dt class="text-xs font-semibold uppercase tracking-wider text-marmore-500">Setor</dt>
+        <dd class="text-sm font-medium text-egeu-900">{{ user.setor.nome }}</dd>
+      </div>
+      {% endif %}
+    </dl>
+  </div>
+
+  {% if editando %}
+  <div class="mt-6 rounded-lg border border-marmore-200 bg-white p-6 shadow-sm">
+    <h2 class="font-display text-lg font-semibold text-egeu-900">
+      Editar dados
+    </h2>
+    <p class="mt-1 text-sm text-marmore-600">
+      O e-mail de login não pode ser alterado por aqui.
+    </p>
+
+    <form
+      method="post"
+      class="mt-5
+        [&_p]:mb-4
+        [&_label]:mb-1.5 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-egeu-900
+        [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-marmore-200
+        [&_input]:bg-marmore-100 [&_input]:px-3.5 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-egeu-900
+        [&_input:focus]:border-ouro-500 [&_input:focus]:bg-white [&_input:focus]:outline-none
+        [&_input:focus]:ring-2 [&_input:focus]:ring-ouro-500/20
+        [&_.helptext]:mt-1 [&_.helptext]:text-xs [&_.helptext]:text-marmore-500
+        [&_.errorlist]:mb-2 [&_.errorlist]:text-xs [&_.errorlist]:text-red-600"
+    >
+      {% csrf_token %}
+      {{ form.as_p }}
+
+      <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+        <button
+          type="submit"
+          class="flex-1 rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2"
+        >
+          Salvar
+        </button>
+        <a
+          href="{% url 'perfil_usuario' %}"
+          class="rounded-md border border-marmore-200 bg-marmore-100 px-4 py-2.5 text-center text-sm font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-white"
+        >
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+    <a
+      href="{% url 'perfil_usuario' %}?editar=1"
+      class="inline-flex flex-1 items-center justify-center rounded-md bg-egeu-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-egeu-800 focus:outline-none focus:ring-2 focus:ring-ouro-500 focus:ring-offset-2"
+    >
+      Editar perfil
+    </a>
+    <a
+      href="{% url 'alterar_senha' %}"
+      class="inline-flex flex-1 items-center justify-center rounded-md border border-marmore-200 bg-marmore-100 px-4 py-2.5 text-sm font-semibold text-egeu-900 transition hover:border-ouro-500 hover:bg-white"
+    >
+      Alterar senha
+    </a>
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}
+
 {% block scripts %}
 <script src="{% static 'js/admin_masks.js' %}"></script>
 {% endblock %}
