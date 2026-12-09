@@ -122,6 +122,21 @@ class StatusChamadoForm(forms.ModelForm):
         model = Chamado
         fields = ["status"]
 
+class AvaliacaoChamadoForm(forms.ModelForm):
+    class Meta:
+        model = Chamado
+        fields = ["avaliacao", "comentario_avaliacao"]
+
+        widgets = {
+            "avaliacao": forms.RadioSelect(),
+            "comentario_avaliacao": forms.Textarea(attrs={"rows": 3, "placeholder": "Deixe um comentário sobre o atendimento (opcional)..."}),
+        }
+
+        labels = {
+            "avaliacao": "Como você avalia o atendimento?",
+            "comentario_avaliacao": "Comentário",
+        }
+
 class MensagemForm(forms.ModelForm):
     class Meta:
         model = Mensagem

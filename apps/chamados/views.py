@@ -5,7 +5,7 @@ from django.core.mail import send_mail
 from django.urls import reverse
 from django.utils import timezone
 from .models import Anexo, Chamado, Historico, chamados_do_usuario, Servico
-from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm, ServicoForm
+from .forms import ChamadoForm, StatusChamadoForm, AnexoForm, MensagemForm, ServicoForm, AvaliacaoChamadoForm
 from apps.notificacoes.models import Notificacao
 from django.contrib import messages
 from django.db.models import ProtectedError
@@ -111,7 +111,9 @@ def detalhes_chamado(request, chamado_id):
         'chamado': chamado,
         'pode_aceitar': (request.user == chamado.responsavel and chamado.status == Chamado.Status.NOVO),
         'pode_atualizar': ( request.user == chamado.responsavel and chamado.status != Chamado.Status.NOVO),
+        "pode_avaliar": (request.user == chamado.solicitante and chamado.status == Chamado.Status.FECHADO and chamado.avaliacao is None),
         "form_status": StatusChamadoForm(instance=chamado),
+        "form_avaliacao": AvaliacaoChamadoForm(instance=chamado),
         "historico": chamado.historico_set.select_related("usuario"),
         "mensagens": chamado.mensagem_set.select_related("autor"),
         "anexos": chamado.anexo_set.select_related("enviado_por"),
@@ -192,6 +194,39 @@ def baixar_anexo(request, anexo_id):
     return FileResponse(arquivo, as_attachment=True,
                         filename=os.path.basename(anexo.arquivo.name))
 
+@never_cache
+@login_required
+def avaliar_chamado(request, chamado_id):
+    chamado = get_object_or_404(Chamado, id=chamado_id, solicitante=request.user,)
+
+    # Só chamados fechados podem ser avaliados
+    if chamado.status != Chamado.Status.FECHADO:
+        messages.error(request, "Só é possível avaliar chamados concluídos.")
+        return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+    # Impede avaliações duplicadas
+    if chamado.avaliacao is not None:
+        messages.error(request, "Este chamado já foi avaliado.")
+        return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+    if request.method == "POST":
+        form = AvaliacaoChamadoForm(request.POST, instance=chamado)
+
+        if form.is_valid():
+            chamado = form.save(commit=False)
+            chamado.save(update_fields=["avaliacao","comentario_avaliacao",])
+
+            registrar(chamado, request.user, f"Chamado avaliado com nota {chamado.avaliacao}/5",)
+
+            avisar(chamado,f"O chamado #{chamado.id} recebeu uma avaliação.",[chamado.responsavel],)
+
+            messages.success(request, "Sua avaliação foi registrada com sucesso!")
+            return redirect("detalhes_chamado", chamado_id=chamado.id)
+
+    else:
+        form = AvaliacaoChamadoForm(instance=chamado)
+
+    return redirect("detalhes_chamado", chamado_id=chamado.id)
 
 # ---------- Funções auxiliares ----------
 

@@ -39,6 +39,13 @@ class Chamado(models.Model):
         MEDIA = "MEDIA", "Média"
         ALTA = "ALTA", "Alta"
 
+    class Avaliacao(models.IntegerChoices):
+        ÓTIMO = 1, "1 estrela"
+        BOM = 2, "2 estrelas"
+        MÉDIO = 3, "3 estrelas"
+        RUIM = 4, "4 estrelas"
+        PÉSSIMO = 5, "5 estrelas"
+
     setor = models.ForeignKey(Setor, on_delete=models.PROTECT, related_name="chamados")
     responsavel = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="chamados_recebidos", null=True, verbose_name="funcionário")
     servico = models.ForeignKey(Servico, on_delete=models.PROTECT, related_name="chamados", verbose_name="tipo de serviço")
@@ -54,6 +61,9 @@ class Chamado(models.Model):
     solicitante = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="solicitacoes")
     data_abertura = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    
+    avaliacao = models.PositiveSmallIntegerField(choices=Avaliacao.choices, null=True, blank=True)
+    comentario_avaliacao = models.TextField("comentário da avaliação", blank=True,)
 
     class Meta:
         ordering = ["-data_abertura"]
