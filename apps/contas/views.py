@@ -8,12 +8,13 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_de
 from .models import Usuario, Setor
 from .forms import LoginForm, FuncionarioForm, EditarFuncionarioForm, FinalizarContaForm, SetorForm, PerfilForm
 from .emails import enviar_convite
-from apps.chamados.models import chamados_do_usuario
+from apps.chamados.models import Chamado, chamados_do_usuario
 from django.db.models import ProtectedError
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from django.db.models import Count, Avg, Q
 
 # Create your views here.
 
@@ -106,12 +107,26 @@ def inicio_view(request):
         "abertos": chamados.filter(status="ABERTO").count(),
         "em_andamento": chamados.filter(status="EM_ANDAMENTO").count(),
         "fechados": chamados.filter(status="FECHADO").count(),
+        "arquivados": chamados.filter(status="ARQUIVADO").count(),
         "recebidos": chamados.filter(responsavel=request.user).exclude(status__in=["FECHADO", "ARQUIVADO"]).count(),
     }
     tem_notificacoes_nao_lidas = request.user.notificacoes.filter(
         lida=False
     ).exists()
-    return render(request, "contas/inicio.html", {"resumo": resumo, "tem_notificacoes_nao_lidas": tem_notificacoes_nao_lidas})
+
+    contexto = {"resumo": resumo, "tem_notificacoes_nao_lidas": tem_notificacoes_nao_lidas}
+
+    # Estatisticas da empresa
+    if request.user.is_empresa and request.user.empresa:
+
+        contexto["estatisticas"] = estatisticas_empresa(request.user.empresa)
+
+    # Estatisticas do funcionário
+    elif request.user.is_funcionario:
+
+        contexto["estatisticas"] = estatisticas_funcionario(request.user)
+
+    return render(request, "contas/inicio.html", contexto)
 
 # Link enviado por e-mail para a empresa ou o funcionário definir a senha
 def finalizar_conta(request, uidb64, token):
@@ -331,3 +346,88 @@ def alterar_senha(request):
     else:
         form = PasswordChangeForm(request.user)
     return render(request, "contas/alterar_senha.html", {"form": form})
+
+# Aqui eu tô fazendo as estatisticas úteis para colocar na tela inicial
+
+def estatisticas_empresa(empresa):
+
+    setores = Setor.objects.filter(empresa=empresa).annotate(
+
+        novos = Count("chamados", filter = Q(chamados__status=Chamado.Status.NOVO), distinct=True),
+        abertos = Count("chamados", filter = Q(chamados__status=Chamado.Status.ABERTO), distinct=True),
+        andamento = Count("chamados", filter = Q(chamados__status=Chamado.Status.EM_ANDAMENTO), distinct=True),
+        fechados = Count("chamados", filter = Q(chamados__status=Chamado.Status.FECHADO), distinct=True),
+        arquivados = Count("chamados", filter = Q(chamados__status=Chamado.Status.ARQUIVADO), distinct=True),
+
+        media_avaliacao = Avg("chamados__avaliacao"),
+        total_avaliacoes = Count("chamados", filter = Q(chamados__avaliacao__isnull=False), distinct=True),
+
+        nota_1 = Count("chamados", filter = Q(chamados__avaliacao = 1), distinct=True),
+        nota_2 = Count("chamados", filter = Q(chamados__avaliacao = 2), distinct=True),
+        nota_3 = Count("chamados", filter = Q(chamados__avaliacao = 3), distinct=True),
+        nota_4 = Count("chamados", filter = Q(chamados__avaliacao = 4), distinct=True),
+        nota_5 = Count("chamados", filter = Q(chamados__avaliacao = 5), distinct=True),
+
+    ).order_by("nome")
+
+    dados_setores = []
+
+    for setor in setores:
+        dados_setores.append({
+            "nome": setor.nome,
+            "novos": setor.novos,
+            "abertos": setor.abertos,
+            "andamento": setor.andamento,
+            "fechados": setor.fechados,
+            "arquivados": setor.arquivados,
+
+            "media": (round(setor.media_avaliacao, 2)
+                if setor.media_avaliacao is not None
+                else None
+            ),
+
+            "total_avaliacoes": setor.total_avaliacoes,
+
+            "notas": [
+                setor.nota_1,
+                setor.nota_2,
+                setor.nota_3,
+                setor.nota_4,
+                setor.nota_5,
+            ],
+        })
+
+    return {
+        "setores": dados_setores,
+    }
+
+
+def estatisticas_funcionario(usuario):
+
+    chamados = Chamado.objects.filter(responsavel=usuario, status__in=[Chamado.Status.FECHADO, Chamado.Status.ARQUIVADO], avaliacao__isnull=False, empresa=usuario.empresa)
+
+    resumo = chamados.aggregate(media=Avg("avaliacao"), total=Count("id"))
+
+    distribuicao = chamados.values("avaliacao").annotate(quantidade = Count("id")).order_by("avaliacao")
+
+    notas = {i: 0 for i in range(1, 6)}
+
+    for item in distribuicao:
+        notas[item["avaliacao"]] = item["quantidade"]
+
+    return {
+        "media": (round(resumo["media"], 2)
+            if resumo["media"] is not None
+            else None
+        ),
+
+        "total": resumo["total"],
+
+        "notas": [
+            notas[1],
+            notas[2],
+            notas[3],
+            notas[4],
+            notas[5],
+        ],
+    }
